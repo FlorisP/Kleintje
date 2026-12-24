@@ -42,7 +42,7 @@ void main() {
     await tap(find.byTooltip('Nachtmodus'));
     expect(store.values['night'], 'true');
     await tap(find.byTooltip('Spraakbediening'));
-    await t.enterText(find.byType(TextField), '85 ml');
+    await t.enterText(find.widgetWithText(TextField, 'Opdracht'), '85 ml');
     await t.pumpAndSettle();
     await tap(find.text('Bevestig • 85 ml'));
     await tap(find.text('Zorg'));
