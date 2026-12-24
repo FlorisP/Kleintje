@@ -45,6 +45,11 @@ android {
     buildTypes {
         release {
             if (signingDir != null) signingConfig = signingConfigs.getByName("reintje")
+            if (System.getenv("REINTJE_TEST_APK") == "true") {
+                applicationIdSuffix = ".test"
+                versionNameSuffix = "-test"
+                signingConfig = signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = false
             isShrinkResources = false
         }

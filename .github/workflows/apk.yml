@@ -1,0 +1,75 @@
+name: Reintje APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test --no-pub
+      - name: Bouw en controleer APK
+        id: apk
+        env:
+          KEYSTORE: ${{ secrets.REINTJE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.REINTJE_STORE_PASSWORD }}
+          PROJECT_URL: ${{ vars.REINTJE_PROJECT_URL }}
+          PROJECT_KEY: ${{ vars.REINTJE_PROJECT_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE" && -z "$PASSWORD" ]]; then
+            export REINTJE_TEST_APK=true
+            variant=test
+            echo "::warning::Aparte testapp met tijdelijke sleutel. Bewaar je bestaande installatie."
+          else
+            : "${KEYSTORE:?Keystore ontbreekt}" "${PASSWORD:?Wachtwoord ontbreekt}"
+            export REINTJE_SIGNING_DIR="$(mktemp -d)"
+            trap 'rm -rf "$REINTJE_SIGNING_DIR"' EXIT
+            printf %s "$KEYSTORE" | base64 -d > "$REINTJE_SIGNING_DIR/reintje.jks"
+            printf %s "$PASSWORD" > "$REINTJE_SIGNING_DIR/pass"
+            variant=update
+          fi
+          unset KEYSTORE PASSWORD
+          number=$((GITHUB_RUN_NUMBER + 6))
+          flutter build apk --release --no-pub --build-number="$number" \
+            --dart-define="REINTJE_PROJECT_URL=$PROJECT_URL" \
+            --dart-define="REINTJE_PROJECT_KEY=$PROJECT_KEY"
+          name="Reintje-$variant-$number"
+          cp build/app/outputs/flutter-apk/app-release.apk "$name.apk"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs "$name.apk" > cert.txt
+          if [[ "$variant" == update ]]; then
+            grep -iF 'SHA-256 digest: 5e5b61387a26af555a0e1f1421d828639f972354d4e8b984001700b955514d5f' cert.txt
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Bouw $number • $variant • $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
