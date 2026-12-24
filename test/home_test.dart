@@ -35,8 +35,9 @@ void main() {
       await tap('Opslaan');
     }
 
-    await tester.pumpWidget(Reintje(storage: store));
+    await tester.pumpWidget(Kleintje(storage: store));
     await tester.pumpAndSettle();
+    expect(find.text('Kleintje'), findsOneWidget);
     await tap('Dagminimum instellen');
     await input('530');
     await tap('Flesje');
@@ -50,7 +51,7 @@ void main() {
     await tap('Slapen');
     await tap('Wakker');
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(Reintje(storage: store));
+    await tester.pumpWidget(Kleintje(storage: store));
     await tester.pumpAndSettle();
     expect(find.text('Nog 460 ml tot minimum'), findsOneWidget);
     await tap('Ze jammert • Wat kan ik doen?');
@@ -80,7 +81,7 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    await t.pumpWidget(Reintje(storage: store));
+    await t.pumpWidget(Kleintje(storage: store));
     await t.pumpAndSettle();
     expect(find.text('Nu opslaan').hitTestable(), findsOneWidget);
     await t.enterText(find.byType(TextField), '85');
@@ -124,7 +125,7 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    await t.pumpWidget(Reintje(storage: store));
+    await t.pumpWidget(Kleintje(storage: store));
     await t.pumpAndSettle();
     await tap(find.text('Achteraf invullen'));
     await tap(find.widgetWithText(ChoiceChip, 'Slapen'));

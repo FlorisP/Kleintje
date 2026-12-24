@@ -180,7 +180,7 @@ extension Pairing on _HomeState {
     await remote(() async {
       final candidate = Family()..server = endpoint;
       final result = await candidate.call('status');
-      if (result['service'] != 'reintje') throw 'Geen Reintje-server gevonden.';
+      if (result['service'] != 'reintje') throw 'Geen Kleintje-server gevonden.';
       await store.setString('tailServer', endpoint);
       if (mounted) updateView(() => family = candidate);
     });

@@ -1,4 +1,4 @@
-"""Private Reintje API for Tailscale Serve. Bind only to loopback."""
+"""Private Kleintje API for Tailscale Serve. Bind only to loopback."""
 import server
 
 class PrivateAPI(server.Handler):
@@ -9,5 +9,5 @@ class PrivateAPI(server.Handler):
 if __name__ == '__main__':
     server.setup()
     with server.ThreadingHTTPServer(('127.0.0.1', 39572), PrivateAPI) as httpd:
-        print('Reintje luistert lokaal. Laat dit proces draaien.', flush=True)
+        print('Kleintje luistert lokaal. Laat dit proces draaien.', flush=True)
         httpd.serve_forever()

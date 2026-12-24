@@ -62,7 +62,7 @@ class Alerts {
         false;
     await plugin.zonedSchedule(
       12,
-      'Reintje · Fles verlopen',
+      'Kleintje · Fles verlopen',
       message,
       tz.TZDateTime.from(at, tz.UTC),
       const NotificationDetails(

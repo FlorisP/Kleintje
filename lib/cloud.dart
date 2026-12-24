@@ -25,7 +25,7 @@ class Project {
         return (Project(d['url'], d['key']), d['code'] as String);
       }
     } catch (_) {}
-    throw 'Geen geldige uitnodiging. Scan de QR-code in Reintje of plak de volledige uitnodiging.';
+    throw 'Geen geldige uitnodiging. Scan de QR-code in Kleintje of plak de volledige uitnodiging.';
   }
 }
 

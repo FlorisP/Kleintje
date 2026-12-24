@@ -1,12 +1,12 @@
-# Reintje 1.3 via Tailscale
+# Kleintje 1.3 via Tailscale
 
 Installeer op beide Android-telefoons de nieuwe APK over versie 1.2. Verwijder de oude app niet. Installeer ook [Tailscale](https://play.google.com/store/apps/details?id=com.tailscale.ipn) op beide toestellen. Meld je op de eerste telefoon aan en nodig de andere ouder via [Users](https://login.tailscale.com/admin/users) uit voor hetzelfde privénetwerk. Gebruik ieder een eigen account. Geef elke telefoon toestemming voor de VPN-verbinding. Controleer of beide apparaten online staan. Gebruik een apart netwerk voor het gezin als je bestaande netwerk toegang tot andere privéapparaten geeft. Volg de [Tailscale-handleiding](https://tailscale.com/docs/how-to/quickstart).
 
 ## Alleen twee telefoons
 
 1. Open op telefoon 1 in Tailscale de gegevens van dit toestel. Kopieer het IPv4-adres dat begint met 100. Gebruik geen openbaar mobiel IP-adres.
-2. Open Reintje en kies **Zorg → Samen zorgen → Telefoon 1 • Code maken** of **Koppelcode tonen** bij een bestaande koppeling. Selecteer het juiste adres of kies **Tailscale-adres invoeren** en plak het.
-3. Kopieer de volledige Reintje-code privé naar de andere ouder. De code bevat een geheime sleutel die volledige toegang geeft. Het netwerkadres alleen is geen koppelcode.
+2. Open Kleintje en kies **Zorg → Samen zorgen → Telefoon 1 • Code maken** of **Koppelcode tonen** bij een bestaande koppeling. Selecteer het juiste adres of kies **Tailscale-adres invoeren** en plak het.
+3. Kopieer de volledige Kleintje-code privé naar de andere ouder. De code bevat een geheime sleutel die volledige toegang geeft. Het netwerkadres alleen is geen koppelcode.
 4. Kies op telefoon 2 **Zorg → Samen zorgen → Telefoon 2 • Code invoeren** of **Adres bijwerken**. Plak de code. Ga op beide telefoons naar Vandaag.
 5. Test met wifi uit op één telefoon en mobiele data aan. Maak op de andere telefoon onder Zorg een tijdelijke notitie. Controleer binnen enkele seconden de notitie en het tijdstip van de laatste uitwisseling. Verwijder de notitie weer.
 

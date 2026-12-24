@@ -66,11 +66,11 @@ Text title(String text, [double size = 20]) => Text(
   ),
 );
 const gap = SizedBox(height: 14);
-void main() => runApp(const Reintje());
+void main() => runApp(const Kleintje());
 
-class Reintje extends StatelessWidget {
+class Kleintje extends StatelessWidget {
   final SharedPreferencesAsync? storage;
-  const Reintje({super.key, this.storage});
+  const Kleintje({super.key, this.storage});
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: night,
@@ -88,7 +88,7 @@ class Reintje extends StatelessWidget {
           style: FilledButton.styleFrom(minimumSize: const Size(0, 54)),
         ),
       ),
-      title: 'Reintje',
+      title: 'Kleintje',
       debugShowCheckedModeBanner: false,
       locale: const Locale('nl'),
       supportedLocales: const [Locale('nl')],
@@ -352,7 +352,7 @@ class _HomeState extends State<Home> {
   Future<void> bottle() async {
     if (await confirm(
       'Vers flesje gemaakt?',
-      'Alleen voor net bereide kunstvoeding op kamertemperatuur. Geef direct. Reintje rekent voorzichtig met maximaal 1 uur vanaf bereiden en 30 minuten vanaf de eerste slok. De vroegste tijd telt. Volg altijd kortere instructies op de verpakking. Gooi restjes direct na het voeden weg. Zet meldingen aan via Zorg en controleer ook zelf de tijd.',
+      'Alleen voor net bereide kunstvoeding op kamertemperatuur. Geef direct. Kleintje rekent voorzichtig met maximaal 1 uur vanaf bereiden en 30 minuten vanaf de eerste slok. De vroegste tijd telt. Volg altijd kortere instructies op de verpakking. Gooi restjes direct na het voeden weg. Zet meldingen aan via Zorg en controleer ook zelf de tijd.',
       'Nu gemaakt',
     ))
       change(() => log.made = now);
@@ -707,7 +707,7 @@ class _HomeState extends State<Home> {
           onTap: () => Navigator.pop(context, 'off'),
         ),
       gap,
-      title('Over Reintje', 18),
+      title('Over Kleintje', 18),
       gap,
       const Text(
         'Dit dagboek geeft algemene suggesties. Bespreek de voeding met het consultatiebureau. Een dagminimum is geen reden om door te voeden als ze genoeg heeft.',
@@ -832,7 +832,7 @@ class _HomeState extends State<Home> {
               children: [
                 Row(
                   children: [
-                    Expanded(child: title('Reintje', 30)),
+                    Expanded(child: title('Kleintje', 30)),
                     IconButton(
                       tooltip: 'Spraakbediening',
                       onPressed: voice,

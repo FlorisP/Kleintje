@@ -84,7 +84,7 @@ void main() {
   testWidgets('Zorg toont de QR-scanner en eenmalige projectinstellingen', (
     tester,
   ) async {
-    await tester.pumpWidget(Reintje(storage: Memory()));
+    await tester.pumpWidget(Kleintje(storage: Memory()));
     await tester.pumpAndSettle();
     for (final label in ['Zorg', 'Samen zorgen']) {
       await tester.tap(find.text(label));

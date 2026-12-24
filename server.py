@@ -1,4 +1,4 @@
-"""Reintje family service. Run behind HTTPS on a trusted network."""
+"""Kleintje family service. Run behind HTTPS on a trusted network."""
 import hashlib
 import json
 import os

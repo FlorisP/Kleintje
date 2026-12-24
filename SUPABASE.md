@@ -1,4 +1,4 @@
-# Reintje 2.0 op twee Android-telefoons
+# Kleintje 2.0 op twee Android-telefoons
 
 ## Voor je begint
 
@@ -10,7 +10,7 @@ Installeer op beide telefoons dezelfde APK over 1.2 of 1.3. Verwijder de bestaan
 
 ## Eenmalig in het Supabase-dashboard
 
-1. Open https://supabase.com/dashboard en maak een apart project voor Reintje. Kies desgewenst een Europese regio. Bewaar het databasewachtwoord veilig buiten de app.
+1. Open https://supabase.com/dashboard en maak een apart project voor Kleintje. Kies desgewenst een Europese regio. Bewaar het databasewachtwoord veilig buiten de app.
 2. Open Authentication → Sign In / Providers. Zoek **Anonymous Sign-Ins**, schakel deze optie in en sla op. Laat nieuwe aanmeldingen toe. De app ondersteunt geen CAPTCHA op de aanmelding.
 3. Open SQL Editor → New query. Kopieer het volledige bestand reintje.sql, plak het in het lege venster en klik op Run. De melding “Success. No rows returned” is normaal. Het script maakt een privéschema, drie tabellen en de functie public.reintje_sync aan. De tabellen zijn niet direct toegankelijk voor de app. Je hoeft geen Realtime-tabellen aan te zetten.
 4. Zoek via Connect of Project Settings de **Project URL** en onder API Keys de **Publishable key**. Gebruik de URL die eindigt op .supabase.co en de sleutel die begint met sb_publishable_. Gebruik geen databasewachtwoord, service_role of sb_secret_ sleutel. De Data API moet aanstaan met public als toegankelijk schema. Houd reintje_private privé.

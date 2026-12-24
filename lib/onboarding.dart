@@ -24,7 +24,7 @@ class _ScanState extends State<ScanInvite> {
                 child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                    'Camera niet beschikbaar. Geef Reintje cameratoegang of plak de uitnodiging.',
+                    'Camera niet beschikbaar. Geef Kleintje cameratoegang of plak de uitnodiging.',
                   ),
                 ),
               ),
@@ -62,7 +62,7 @@ extension Onboarding on _HomeState {
       ),
       gap,
       const Text(
-        'Deel één dagboek via Supabase. Reintje meldt elk toestel anoniem aan. Je hebt geen e-mailadres of wachtwoord nodig.',
+        'Deel één dagboek via Supabase. Kleintje meldt elk toestel anoniem aan. Je hebt geen e-mailadres of wachtwoord nodig.',
       ),
       gap,
       FilledButton.icon(

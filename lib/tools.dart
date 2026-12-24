@@ -459,7 +459,7 @@ extension Tools on _HomeState {
     doc.addPage(
       pw.MultiPage(
         build: (_) => [
-          pw.Header(level: 0, text: 'Reintje  /  Consultatiebureau'),
+          pw.Header(level: 0, text: 'Kleintje  /  Consultatiebureau'),
           pw.Text('Bijgewerkt op ${date(now)} om ${clock(now)}'),
           pw.SizedBox(height: 16),
           pw.TableHelper.fromTextArray(
@@ -485,7 +485,7 @@ extension Tools on _HomeState {
     try {
       await Printing.sharePdf(
         bytes: await doc.save(),
-        filename: 'Reintje-$count-dagen.pdf',
+        filename: 'Kleintje-$count-dagen.pdf',
       );
     } catch (_) {
       warning('Pdf delen mislukt. Probeer een andere browser.');

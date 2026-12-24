@@ -1,4 +1,4 @@
-# Reintje op twee Android-telefoons
+# Kleintje op twee Android-telefoons
 
 ## Installeren
 

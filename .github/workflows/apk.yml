@@ -1,4 +1,4 @@
-name: Reintje APK
+name: Kleintje APK
 on:
   push:
     branches: [main]
@@ -55,7 +55,7 @@ jobs:
           flutter build apk --release --no-pub --build-number="$number" \
             --dart-define="REINTJE_PROJECT_URL=$PROJECT_URL" \
             --dart-define="REINTJE_PROJECT_KEY=$PROJECT_KEY"
-          name="Reintje-$variant-$number"
+          name="Kleintje-$variant-$number"
           cp build/app/outputs/flutter-apk/app-release.apk "$name.apk"
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --print-certs "$name.apk" > cert.txt
@@ -88,17 +88,19 @@ jobs:
         run: |
           set -euo pipefail
           gh run download "$GITHUB_RUN_ID" --name "$NAME"
-          mv "$NAME.apk" Reintje.apk
+          mv "$NAME.apk" Kleintje.apk
           number=${NAME##*-}
           tag="apk-$number-$GITHUB_RUN_ATTEMPT"
-          notes="Update voor de bestaande Reintje-app."
-          if [[ "$NAME" == Reintje-test-* ]]; then
-            notes="Aparte testapp met tijdelijke sleutel. Laat je bestaande Reintje-installatie staan."
+          notes="Update voor de bestaande Kleintje-app."
+          if [[ "$NAME" == Kleintje-test-* ]]; then
+            notes="Aparte testapp met tijdelijke sleutel. Laat je bestaande Kleintje-installatie staan."
           fi
           # Een oudere, trage build mag de downloadlink niet terugzetten.
           latest=true
           previous=$(gh api "repos/$GH_REPO/releases" --jq '[.[] | select(.draft == false and .prerelease == false) | .tag_name | capture("^apk-(?<n>[0-9]+)-").n | tonumber] | max // 0')
           if (( previous > number )); then latest=false; fi
-          gh release create "$tag" Reintje.apk --target "$GITHUB_SHA" \
+          # Houd de eerder gedeelde downloadlink geldig.
+          cp Kleintje.apk Reintje.apk
+          gh release create "$tag" Kleintje.apk Reintje.apk --target "$GITHUB_SHA" \
             --title "$NAME" --notes "$notes" --latest="$latest"
-          echo "[Download Reintje.apk]($GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag/Reintje.apk)" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Download Kleintje.apk]($GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag/Kleintje.apk)" >> "$GITHUB_STEP_SUMMARY"

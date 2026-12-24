@@ -30,7 +30,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final store = Memory();
-    await t.pumpWidget(Reintje(storage: store));
+    await t.pumpWidget(Kleintje(storage: store));
     await t.pumpAndSettle();
     Future<void> tap(Finder item) async {
       await t.ensureVisible(item);
