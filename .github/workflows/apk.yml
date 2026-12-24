@@ -38,32 +38,23 @@ jobs:
           PROJECT_KEY: ${{ vars.REINTJE_PROJECT_KEY }}
         run: |
           set -euo pipefail
-          if [[ -z "$KEYSTORE" && -z "$PASSWORD" ]]; then
-            export REINTJE_TEST_APK=true
-            variant=test
-            echo "::warning::Aparte testapp met tijdelijke sleutel. Bewaar je bestaande installatie."
-          else
-            : "${KEYSTORE:?Keystore ontbreekt}" "${PASSWORD:?Wachtwoord ontbreekt}"
-            export REINTJE_SIGNING_DIR="$(mktemp -d)"
-            trap 'rm -rf "$REINTJE_SIGNING_DIR"' EXIT
-            printf %s "$KEYSTORE" | base64 -d > "$REINTJE_SIGNING_DIR/reintje.jks"
-            printf %s "$PASSWORD" > "$REINTJE_SIGNING_DIR/pass"
-            variant=update
-          fi
+          : "${KEYSTORE:?Keystore ontbreekt}" "${PASSWORD:?Wachtwoord ontbreekt}"
+          export REINTJE_SIGNING_DIR="$(mktemp -d)"
+          trap 'rm -rf "$REINTJE_SIGNING_DIR"' EXIT
+          printf %s "$KEYSTORE" | base64 -d > "$REINTJE_SIGNING_DIR/reintje.jks"
+          printf %s "$PASSWORD" > "$REINTJE_SIGNING_DIR/pass"
           unset KEYSTORE PASSWORD
-          number=$((GITHUB_RUN_NUMBER + 6))
+          number=$((GITHUB_RUN_NUMBER + 10))
           flutter build apk --release --no-pub --build-number="$number" \
             --dart-define="REINTJE_PROJECT_URL=$PROJECT_URL" \
             --dart-define="REINTJE_PROJECT_KEY=$PROJECT_KEY"
-          name="Kleintje-$variant-$number"
+          name="Kleintje-update-$number"
           cp build/app/outputs/flutter-apk/app-release.apk "$name.apk"
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --print-certs "$name.apk" > cert.txt
-          if [[ "$variant" == update ]]; then
-            grep -iF 'SHA-256 digest: 5e5b61387a26af555a0e1f1421d828639f972354d4e8b984001700b955514d5f' cert.txt
-          fi
+          grep -iF 'SHA-256 digest: 5e5b61387a26af555a0e1f1421d828639f972354d4e8b984001700b955514d5f' cert.txt
           echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "Bouw $number • $variant • $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Bouw $number • update • $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: ${{ steps.apk.outputs.name }}
@@ -92,15 +83,10 @@ jobs:
           number=${NAME##*-}
           tag="apk-$number-$GITHUB_RUN_ATTEMPT"
           notes="Update voor de bestaande Kleintje-app."
-          if [[ "$NAME" == Kleintje-test-* ]]; then
-            notes="Aparte testapp met tijdelijke sleutel. Laat je bestaande Kleintje-installatie staan."
-          fi
           # Een oudere, trage build mag de downloadlink niet terugzetten.
           latest=true
           previous=$(gh api "repos/$GH_REPO/releases" --jq '[.[] | select(.draft == false and .prerelease == false) | .tag_name | capture("^apk-(?<n>[0-9]+)-").n | tonumber] | max // 0')
           if (( previous > number )); then latest=false; fi
-          # Houd de eerder gedeelde downloadlink geldig.
-          cp Kleintje.apk Reintje.apk
-          gh release create "$tag" Kleintje.apk Reintje.apk --target "$GITHUB_SHA" \
+          gh release create "$tag" Kleintje.apk --target "$GITHUB_SHA" \
             --title "$NAME" --notes "$notes" --latest="$latest"
           echo "[Download Kleintje.apk]($GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag/Kleintje.apk)" >> "$GITHUB_STEP_SUMMARY"

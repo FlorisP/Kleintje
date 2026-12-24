@@ -1,8 +1,8 @@
 # Kleintje
 
-[Download de nieuwste APK](https://github.com/FlorisP/Reintje/releases/latest/download/Kleintje.apk) · [Alle builds en installatie-informatie](https://github.com/FlorisP/Reintje/releases)
+[Download de nieuwste APK](https://github.com/FlorisP/Kleintje/releases/latest/download/Kleintje.apk) · [Alle builds en installatie-informatie](https://github.com/FlorisP/Kleintje/releases)
 
-Na elke geslaagde build op `main` verschijnt de APK onder Releases. Log in bij GitHub voor toegang. Een release met `test` in de naam installeert een aparte app met een tijdelijke sleutel. Laat de bestaande Kleintje-app staan.
+Na elke geslaagde build op `main` verschijnt de APK onder Releases. Log in bij GitHub voor toegang. Voor ondertekening zijn de GitHub Actions Secrets `REINTJE_KEYSTORE_BASE64` en `REINTJE_STORE_PASSWORD` nodig.
 
 Nieuw in 2.0 — zie [Supabase instellen](SUPABASE.md) en reintje.sql voor de standaardkoppeling op Android. De oudere wifi- en Tailscale-opties staan onder Andere verbinding.
 Een Nederlandstalig babydagboek met een slapend vosje. De app is bedoeld voor één baby per installatie.
