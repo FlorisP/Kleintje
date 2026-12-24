@@ -1,0 +1,39 @@
+# Reintje 2.0 op twee Android-telefoons
+
+## Voor je begint
+
+Alleen de beheerder maakt een Supabase-account voor het project. De app meldt ieder toestel anoniem aan. Tailscale, een eigen server, een e-mailadres per ouder en een wachtwoord per ouder zijn niet nodig. Toestellen hebben internet nodig om gedeelde gegevens op te halen of aan te passen.
+
+Installeer op beide telefoons dezelfde APK over 1.2 of 1.3. Verwijder de bestaande app niet. Android kan tijdelijk toestemming vragen om de APK vanuit Downloads te installeren. Trek die toestemming na installatie weer in. Laat Play Protect aan.
+
+**Al rechtstreeks gekoppeld via wifi of Tailscale?** Open eerst beide apps, laat ze synchroniseren en controleer de beide dagboeken. Verbreek vervolgens op beide toestellen de oude koppeling onder Zorg → Samen zorgen. De lokale kopieën blijven staan. Gebruik het toestel met het volledige dagboek als eerste telefoon. Alleen dat dagboek wordt gekopieerd. De tweede telefoon houdt zijn lokale gegevens apart. Als je een centrale Tailscale-server gebruikte, blijven de gegevens op die server. Deze versie importeert ze niet automatisch.
+
+## Eenmalig in het Supabase-dashboard
+
+1. Open https://supabase.com/dashboard en maak een apart project voor Reintje. Kies desgewenst een Europese regio. Bewaar het databasewachtwoord veilig buiten de app.
+2. Open Authentication → Sign In / Providers. Zoek **Anonymous Sign-Ins**, schakel deze optie in en sla op. Laat nieuwe aanmeldingen toe. De app ondersteunt geen CAPTCHA op de aanmelding.
+3. Open SQL Editor → New query. Kopieer het volledige bestand reintje.sql, plak het in het lege venster en klik op Run. De melding “Success. No rows returned” is normaal. Het script maakt een privéschema, drie tabellen en de functie public.reintje_sync aan. De tabellen zijn niet direct toegankelijk voor de app. Je hoeft geen Realtime-tabellen aan te zetten.
+4. Zoek via Connect of Project Settings de **Project URL** en onder API Keys de **Publishable key**. Gebruik de URL die eindigt op .supabase.co en de sleutel die begint met sb_publishable_. Gebruik geen databasewachtwoord, service_role of sb_secret_ sleutel. De Data API moet aanstaan met public als toegankelijk schema. Houd reintje_private privé.
+
+## De telefoons koppelen
+
+1. Kies op telefoon 1 **Zorg → Samen zorgen → Gezin starten**. Plak de Project URL en de publishable key. Controleer het projectadres en bevestig. Het bestaande lokale dagboek gaat als kopie naar Supabase.
+2. Kies opnieuw **Zorg → Samen zorgen → Ouder uitnodigen**. Laat de QR-code zichtbaar.
+3. Kies op telefoon 2 **Zorg → Samen zorgen → QR-code scannen**. Geef cameratoegang en scan de code op telefoon 1. Controleer het projectadres en bevestig. Zonder camera kun je de volledige uitnodiging privé kopiëren en plakken.
+4. De uitnodiging is één keer bruikbaar en verloopt na 15 minuten. Een nieuwe uitnodiging voor dezelfde rol maakt de vorige ongeldig. Een oppas krijgt 12 uur toegang tot recente gegevens.
+5. Test met een tijdelijke notitie onder Zorg. Sluit invoervensters en wacht enkele seconden. Controleer op de andere telefoon of de notitie verschijnt en verwijder die daarna. Probeer ook met één telefoon op mobiele data.
+
+## Dagelijks gebruik en privacy
+
+Het gedeelde dagboek wordt ongeveer elke vijf seconden bijgewerkt als de app open is op een hoofdscherm. Bij gelijktijdige wijzigingen kan de tweede invoer worden geweigerd. Controleer de laatste gegevens en probeer opnieuw. Bij verbindingsverlies zijn gedeelde wijzigingen niet beschikbaar. Flesmeldingen worden lokaal gepland. Een gesloten app ontvangt geen pushbericht van de andere ouder. Controleer altijd de tijden zelf.
+
+Wie het project beheert, kan het dagboek in de database lezen. Gebruik een apart privéproject, beveilig je beheerdersaccount en telefoons en deel geen uitnodigingen in groepen. De sessiesleutel staat in beveiligde apparaatopslag. Het lokale dagboek staat in de privéopslag van de app. Dit is een testversie. Begin met fictieve gegevens. Een openbare distributie vraagt aanvullende bescherming tegen misbruik van anonieme aanmelding en een privacybeoordeling.
+
+**Bewaar telefoon 1 en wis de appgegevens niet.** Anonieme toegang heeft geen wachtwoordherstel. Een tweede ouder kan met een nieuwe uitnodiging van de beheerder opnieuw aansluiten. Verlies van het beheerderstoestel kan handmatig herstel in Supabase nodig maken. Gezinsbeheer → Toegang intrekken beëindigt alle andere koppelingen en open uitnodigingen. Gezin opheffen verwijdert het gedeelde dagboek. Dit herstelt alleen de oorspronkelijke lokale kopie.
+
+## Problemen oplossen
+
+- Geen optie Gezin starten? Controleer of een oudere koppeling nog actief is. Bij een al gekozen eigen server kun je via Samen zorgen naar de telefoonkoppeling teruggaan.
+- Aanmelding mislukt? Controleer het project, Anonymous Sign-Ins, de openbare sleutel en of het project actief is. Wacht bij te veel aanmeldingen even met opnieuw proberen.
+- Databasefunctie ontbreekt? Voer reintje.sql uit in hetzelfde project en controleer of de Data API actief is.
+- QR-code verlopen? Maak op telefoon 1 een nieuwe uitnodiging en scan deze direct.
