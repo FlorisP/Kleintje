@@ -7,12 +7,10 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: apk-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   android:
+    outputs:
+      name: ${{ steps.apk.outputs.name }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -73,3 +71,34 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
+
+  release:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publiceer de gecontroleerde APK op GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ needs.android.outputs.name }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --name "$NAME"
+          mv "$NAME.apk" Reintje.apk
+          number=${NAME##*-}
+          tag="apk-$number-$GITHUB_RUN_ATTEMPT"
+          notes="Update voor de bestaande Reintje-app."
+          if [[ "$NAME" == Reintje-test-* ]]; then
+            notes="Aparte testapp met tijdelijke sleutel. Laat je bestaande Reintje-installatie staan."
+          fi
+          # Een oudere, trage build mag de downloadlink niet terugzetten.
+          latest=true
+          previous=$(gh api "repos/$GH_REPO/releases" --jq '[.[] | select(.draft == false and .prerelease == false) | .tag_name | capture("^apk-(?<n>[0-9]+)-").n | tonumber] | max // 0')
+          if (( previous > number )); then latest=false; fi
+          gh release create "$tag" Reintje.apk --target "$GITHUB_SHA" \
+            --title "$NAME" --notes "$notes" --latest="$latest"
+          echo "[Download Reintje.apk]($GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag/Reintje.apk)" >> "$GITHUB_STEP_SUMMARY"
