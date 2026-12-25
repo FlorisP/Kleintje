@@ -1,0 +1,7 @@
+{
+  "name": "kleintje-database-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node test_supabase.mjs" },
+  "devDependencies": { "@electric-sql/pglite": "0.3.15" }
+}

@@ -1,5 +1,7 @@
 # Kleintje op twee Android-telefoons
 
+[Databasemigraties en GitHub-controles](supabase/README.md)
+
 ## Voor je begint
 
 Alleen de beheerder maakt een Supabase-account voor het project. De app meldt ieder toestel anoniem aan. Tailscale, een eigen server, een e-mailadres per ouder en een wachtwoord per ouder zijn niet nodig. Toestellen hebben internet nodig om gedeelde gegevens op te halen of aan te passen.

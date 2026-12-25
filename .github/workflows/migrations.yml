@@ -1,0 +1,52 @@
+name: Kleintje database
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'kleintje.sql'
+      - 'tool/test_supabase.mjs'
+      - 'tool/package*.json'
+      - '.github/workflows/migrations.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - 'kleintje.sql'
+      - 'tool/test_supabase.mjs'
+      - 'tool/package*.json'
+      - '.github/workflows/migrations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Controleer dat bestaande migraties ongewijzigd blijven
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -n "$BASE" && "$BASE" != 0000000000000000000000000000000000000000 ]]; then
+            git diff --exit-code --name-only --no-renames --diff-filter=MDT "$BASE" HEAD -- supabase/migrations/
+            old=$(git ls-tree -r --name-only "$BASE" -- supabase/migrations/ | sort | tail -1)
+            while read -r file; do
+              if [[ -n "$old" && "$file" < "$old" ]]; then
+                echo "Nieuwe migraties moeten na $old komen."
+                exit 1
+              fi
+            done < <(git diff --name-only --diff-filter=A "$BASE" HEAD -- supabase/migrations/)
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --prefix tool --ignore-scripts --no-audit --no-fund
+      - name: Test migraties en installatie met tijdelijke PostgreSQL-databases
+        run: npm test --prefix tool
