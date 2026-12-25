@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:reintje/fox.dart';
+import 'package:kleintje/fox.dart';
 
 void main() {
-  test('Export Reintje iconen', () async {
+  test('Export Kleintje iconen', () async {
     for (final directory in [
       'web',
       'android/app/src/main/res',

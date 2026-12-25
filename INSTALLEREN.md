@@ -12,7 +12,7 @@
 1. Verbind beide telefoons met hetzelfde vertrouwde wifi-netwerk. Gebruik geen gastnetwerk dat apparaten van elkaar afschermt. Laat op beide telefoons de automatische datum en tijd aan.
 2. Kies op de eerste telefoon **Zorg → Samen zorgen → Telefoon 1 • Code maken**. Als je een adres moet kiezen, gebruik dan het wifi-adres, bijvoorbeeld 192.168.1.15.
 3. Scan met de camera van telefoon 2 de QR-code en kopieer de tekst. Als dat niet lukt kun je op telefoon 1 **Koppelcode kopiëren** kiezen en de tekst rechtstreeks aan de andere ouder geven. Iedereen met deze code én netwerktoegang kan het volledige dagboek lezen en wijzigen. Plaats de code nooit openbaar.
-4. Kies op telefoon 2 **Zorg → Samen zorgen → Telefoon 2 • Code invoeren**. Plak de tekst inclusief Reintje1 en bevestig het samenvoegen.
+4. Kies op telefoon 2 **Zorg → Samen zorgen → Telefoon 2 • Code invoeren**. Plak de tekst inclusief het voorvoegsel en bevestig het samenvoegen.
 5. Sluit de menu’s op beide telefoons en laat beide apps open. Zodra bovenin op beide toestellen **Laatst gedeeld** verschijnt, is er een verbinding geweest. Controleer het tijdstip. Test met een korte notitie onder Zorg. Controleer of de notitie op de andere telefoon verschijnt en haal hem daarna weer weg.
 
 ## Dagelijks gebruik

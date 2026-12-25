@@ -95,13 +95,13 @@ extension Onboarding on _HomeState {
     String? code;
     try {
       if (choice == 'create') {
-        var url = const String.fromEnvironment('REINTJE_PROJECT_URL');
-        var key = const String.fromEnvironment('REINTJE_PROJECT_KEY');
+        var url = const String.fromEnvironment('KLEINTJE_PROJECT_URL');
+        var key = const String.fromEnvironment('KLEINTJE_PROJECT_KEY');
         final done = await sheet<bool>('Supabase instellen', [
           Text(
             url.isEmpty || key.isEmpty
-                ? 'Zet Anonymous Sign-Ins aan en voer reintje.sql uit. Kopieer de gegevens uit Connect in je eigen project.'
-                : 'Je project is ingevuld. Kies Verder zodra anoniem aanmelden aanstaat en je reintje.sql hebt uitgevoerd.',
+                ? 'Zet Anonymous Sign-Ins aan en voer kleintje.sql uit. Kopieer de gegevens uit Connect in je eigen project.'
+                : 'Je project is ingevuld. Kies Verder zodra anoniem aanmelden aanstaat en je kleintje.sql hebt uitgevoerd.',
           ),
           gap,
           TextFormField(

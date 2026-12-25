@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:reintje/tailnet.dart';
+import 'package:kleintje/tailnet.dart';
 
 void main() {
   test('Gebruik alleen geldige IPv4-adressen uit het standaardbereik', () {

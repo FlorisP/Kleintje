@@ -12,7 +12,7 @@ Installeer op beide telefoons dezelfde APK over 1.2 of 1.3. Verwijder de bestaan
 
 1. Open https://supabase.com/dashboard en maak een apart project voor Kleintje. Kies desgewenst een Europese regio. Bewaar het databasewachtwoord veilig buiten de app.
 2. Open Authentication → Sign In / Providers. Zoek **Anonymous Sign-Ins**, schakel deze optie in en sla op. Laat nieuwe aanmeldingen toe. De app ondersteunt geen CAPTCHA op de aanmelding.
-3. Open SQL Editor → New query. Kopieer het volledige bestand reintje.sql, plak het in het lege venster en klik op Run. De melding “Success. No rows returned” is normaal. Het script maakt een privéschema, drie tabellen en de functie public.reintje_sync aan. De tabellen zijn niet direct toegankelijk voor de app. Je hoeft geen Realtime-tabellen aan te zetten.
+3. Open SQL Editor → New query. Kopieer het volledige bestand kleintje.sql, plak het in het lege venster en klik op Run. De melding “Success. No rows returned” is normaal. Het script maakt een privéschema, drie tabellen en de functie public.reintje_sync aan. De tabellen zijn niet direct toegankelijk voor de app. Je hoeft geen Realtime-tabellen aan te zetten.
 4. Zoek via Connect of Project Settings de **Project URL** en onder API Keys de **Publishable key**. Gebruik de URL die eindigt op .supabase.co en de sleutel die begint met sb_publishable_. Gebruik geen databasewachtwoord, service_role of sb_secret_ sleutel. De Data API moet aanstaan met public als toegankelijk schema. Houd reintje_private privé.
 
 ## De telefoons koppelen
@@ -35,5 +35,5 @@ Wie het project beheert, kan het dagboek in de database lezen. Gebruik een apart
 
 - Geen optie Gezin starten? Controleer of een oudere koppeling nog actief is. Bij een al gekozen eigen server kun je via Samen zorgen naar de telefoonkoppeling teruggaan.
 - Aanmelding mislukt? Controleer het project, Anonymous Sign-Ins, de openbare sleutel en of het project actief is. Wacht bij te veel aanmeldingen even met opnieuw proberen.
-- Databasefunctie ontbreekt? Voer reintje.sql uit in hetzelfde project en controleer of de Data API actief is.
+- Databasefunctie ontbreekt? Voer kleintje.sql uit in hetzelfde project en controleer of de Data API actief is.
 - QR-code verlopen? Maak op telefoon 1 een nieuwe uitnodiging en scan deze direct.

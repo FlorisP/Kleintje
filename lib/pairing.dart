@@ -5,7 +5,7 @@ extension Pairing on _HomeState {
       !kIsWeb &&
       family.cloud == null &&
       family.server.isEmpty &&
-      const String.fromEnvironment('REINTJE_SERVER').isEmpty;
+      const String.fromEnvironment('KLEINTJE_SERVER').isEmpty;
   bool get paired => pairKey.isNotEmpty;
   bool get fresh =>
       lastSync != null && DateTime.now().difference(lastSync!).inSeconds < 20;
@@ -140,7 +140,7 @@ extension Pairing on _HomeState {
         parts.first != 'Reintje1' ||
         !RegExp(r'^[A-Za-z0-9_-]{43}=$').hasMatch(parts.last) ||
         parts[1].isEmpty) {
-      warning('Ongeldige code. Kopieer de hele tekst inclusief Reintje1.');
+      warning('Ongeldige code. Kopieer de volledige koppelcode.');
       return;
     }
     if (paired && parts.last != pairKey) {

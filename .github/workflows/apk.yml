@@ -32,22 +32,22 @@ jobs:
       - name: Bouw en controleer APK
         id: apk
         env:
-          KEYSTORE: ${{ secrets.REINTJE_KEYSTORE_BASE64 }}
-          PASSWORD: ${{ secrets.REINTJE_STORE_PASSWORD }}
-          PROJECT_URL: ${{ vars.REINTJE_PROJECT_URL }}
-          PROJECT_KEY: ${{ vars.REINTJE_PROJECT_KEY }}
+          KEYSTORE: ${{ secrets.KLEINTJE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.KLEINTJE_STORE_PASSWORD }}
+          PROJECT_URL: ${{ vars.KLEINTJE_PROJECT_URL }}
+          PROJECT_KEY: ${{ vars.KLEINTJE_PROJECT_KEY }}
         run: |
           set -euo pipefail
           : "${KEYSTORE:?Keystore ontbreekt}" "${PASSWORD:?Wachtwoord ontbreekt}"
-          export REINTJE_SIGNING_DIR="$(mktemp -d)"
-          trap 'rm -rf "$REINTJE_SIGNING_DIR"' EXIT
-          printf %s "$KEYSTORE" | base64 -d > "$REINTJE_SIGNING_DIR/reintje.jks"
-          printf %s "$PASSWORD" > "$REINTJE_SIGNING_DIR/pass"
+          export KLEINTJE_SIGNING_DIR="$(mktemp -d)"
+          trap 'rm -rf "$KLEINTJE_SIGNING_DIR"' EXIT
+          printf %s "$KEYSTORE" | base64 -d > "$KLEINTJE_SIGNING_DIR/kleintje.jks"
+          printf %s "$PASSWORD" > "$KLEINTJE_SIGNING_DIR/pass"
           unset KEYSTORE PASSWORD
           number=$((GITHUB_RUN_NUMBER + 10))
           flutter build apk --release --no-pub --build-number="$number" \
-            --dart-define="REINTJE_PROJECT_URL=$PROJECT_URL" \
-            --dart-define="REINTJE_PROJECT_KEY=$PROJECT_KEY"
+            --dart-define="KLEINTJE_PROJECT_URL=$PROJECT_URL" \
+            --dart-define="KLEINTJE_PROJECT_KEY=$PROJECT_KEY"
           name="Kleintje-update-$number"
           cp build/app/outputs/flutter-apk/app-release.apk "$name.apk"
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)

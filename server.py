@@ -9,7 +9,7 @@ from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DB = os.environ.get("REINTJE_DB", os.path.join(BASE, "family.sqlite"))
+DB = os.environ.get("KLEINTJE_DB", os.environ.get("REINTJE_DB", os.path.join(BASE, "family.sqlite")))
 LIMIT = 4_000_000
 
 
@@ -132,5 +132,5 @@ def setup():
 
 if __name__ == '__main__':
     setup()
-    ThreadingHTTPServer((os.getenv('REINTJE_BIND','0.0.0.0'), int(os.getenv('PORT','3000'))), Handler).serve_forever()
+    ThreadingHTTPServer((os.getenv("KLEINTJE_BIND", os.getenv("REINTJE_BIND","0.0.0.0")), int(os.getenv('PORT','3000'))), Handler).serve_forever()
 

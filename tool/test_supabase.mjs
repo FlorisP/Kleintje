@@ -5,7 +5,7 @@ const db =new PGlite()
 await db.exec(`create role anon; create role authenticated; create schema auth;create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql as $$select current_setting('app.who')::uuid$$;
 insert into auth.users select gen_random_uuid() from generate_series(1,5);`)
 const people=(await db.query('select * from auth.users')).rows
-for(let i=0;i<2;i++)await db.exec(fs.readFileSync(new URL('../reintje.sql',import.meta.url),'utf8'))
+for(let i=0;i<2;i++)await db.exec(fs.readFileSync(new URL('../kleintje.sql',import.meta.url),'utf8'))
 const as=async (i)=>db.exec("reset role; set role authenticated; set app.who='"+people[i].id+"'")
 const call=async (op,x={})=>(await db.query("select public.reintje_sync($1,$2) as res",[op,JSON.stringify(x)])).rows[0].res
 await as(0)

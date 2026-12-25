@@ -17,7 +17,7 @@ class Family {
   Future<Map> call(String path, {Map? body, String? token}) async {
     if (cloud != null) return cloud!.call(path, body ?? {});
     final endpoint = server.isEmpty
-        ? const String.fromEnvironment('REINTJE_SERVER')
+        ? const String.fromEnvironment('KLEINTJE_SERVER')
         : server;
     if (!kIsWeb && !endpoint.startsWith('https://'))
       throw 'Deze installatie heeft geen gezinsserver.';

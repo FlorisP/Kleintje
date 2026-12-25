@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:reintje/log.dart';
-import 'package:reintje/peer.dart';
-import 'package:reintje/merge.dart';
+import 'package:kleintje/log.dart';
+import 'package:kleintje/peer.dart';
+import 'package:kleintje/merge.dart';
 
 void main() {
   test(

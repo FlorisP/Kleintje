@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart';
 import 'package:http/testing.dart';
-import 'package:reintje/cloud.dart';
-import 'package:reintje/main.dart';
+import 'package:kleintje/cloud.dart';
+import 'package:kleintje/main.dart';
 import 'home_test.dart' show Memory;
 
 void main() {
@@ -96,8 +96,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Publishable key'), findsOneWidget);
     for (final preset in [
-      const String.fromEnvironment('REINTJE_PROJECT_URL'),
-      const String.fromEnvironment('REINTJE_PROJECT_KEY'),
+      const String.fromEnvironment('KLEINTJE_PROJECT_URL'),
+      const String.fromEnvironment('KLEINTJE_PROJECT_KEY'),
     ]) {
       if (preset.isNotEmpty) expect(find.text(preset), findsOneWidget);
     }

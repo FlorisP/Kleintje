@@ -5,7 +5,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val signingDir = System.getenv("REINTJE_SIGNING_DIR")
+val signingDir = System.getenv("KLEINTJE_SIGNING_DIR")
 
 android {
     ndkVersion = "27.0.12077973"
@@ -34,18 +34,18 @@ android {
 
     signingConfigs {
         if (signingDir != null) {
-            create("reintje") {
-                storeFile = file("$signingDir/reintje.jks")
+            create("kleintje") {
+                storeFile = file("$signingDir/kleintje.jks")
                 storePassword = file("$signingDir/pass").readText().trim()
-                keyAlias = "reintje"
+                keyAlias = "kleintje"
                 keyPassword = storePassword
             }
         }
     }
     buildTypes {
         release {
-            if (signingDir != null) signingConfig = signingConfigs.getByName("reintje")
-            if (System.getenv("REINTJE_TEST_APK") == "true") {
+            if (signingDir != null) signingConfig = signingConfigs.getByName("kleintje")
+            if (System.getenv("KLEINTJE_TEST_APK") == "true") {
                 applicationIdSuffix = ".test"
                 versionNameSuffix = "-test"
                 signingConfig = signingConfigs.getByName("debug")

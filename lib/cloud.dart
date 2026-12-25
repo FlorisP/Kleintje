@@ -98,7 +98,7 @@ class Cloud {
       r = await post('/rest/v1/rpc/reintje_sync', args, auth: true);
     }
     if (r.statusCode == 404)
-      throw 'De databasefunctie ontbreekt. Voer reintje.sql uit in de SQL Editor.';
+      throw 'De databasefunctie ontbreekt. Voer kleintje.sql uit in de SQL Editor.';
     final result = jsonDecode(utf8.decode(r.bodyBytes));
     if (r.statusCode != 200) {
       throw switch (result['message']) {

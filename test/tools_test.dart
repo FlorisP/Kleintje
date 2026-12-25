@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:reintje/log.dart';
-import 'package:reintje/main.dart';
+import 'package:kleintje/log.dart';
+import 'package:kleintje/main.dart';
 import 'home_test.dart' show Memory;
 
 void main() {

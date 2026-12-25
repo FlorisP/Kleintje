@@ -2,20 +2,20 @@
 
 [Download de nieuwste APK](https://github.com/FlorisP/Kleintje/releases/latest/download/Kleintje.apk) · [Alle builds en installatie-informatie](https://github.com/FlorisP/Kleintje/releases)
 
-Na elke geslaagde build op `main` verschijnt de APK onder Releases. Log in bij GitHub voor toegang. Voor ondertekening zijn de GitHub Actions Secrets `REINTJE_KEYSTORE_BASE64` en `REINTJE_STORE_PASSWORD` nodig.
+Na elke geslaagde build op `main` verschijnt de APK onder Releases. Log in bij GitHub voor toegang. Voor ondertekening zijn de GitHub Actions Secrets `KLEINTJE_KEYSTORE_BASE64` en `KLEINTJE_STORE_PASSWORD` nodig.
 
-Nieuw in 2.0 — zie [Supabase instellen](SUPABASE.md) en reintje.sql voor de standaardkoppeling op Android. De oudere wifi- en Tailscale-opties staan onder Andere verbinding.
+Nieuw in 2.0 — zie [Supabase instellen](SUPABASE.md) en kleintje.sql voor de standaardkoppeling op Android. De oudere wifi- en Tailscale-opties staan onder Andere verbinding.
 Een Nederlandstalig babydagboek met een slapend vosje. De app is bedoeld voor één baby per installatie.
 
 ## Ontwikkelen met versie 2.0.1
 
-Voer `flutter pub get`, `flutter test` en `flutter run` uit. Voor de gedeelde modus volg je [Supabase instellen](SUPABASE.md). Vul de projectgegevens in de app in of geef bij het bouwen de opties `--dart-define=REINTJE_PROJECT_URL=...` en `--dart-define=REINTJE_PROJECT_KEY=...` mee. Gebruik uitsluitend de publieke sleutel. De database en Android-ondertekeningssleutel blijven buiten Git.
+Voer `flutter pub get`, `flutter test` en `flutter run` uit. Voor de gedeelde modus volg je [Supabase instellen](SUPABASE.md). Vul de projectgegevens in de app in of geef bij het bouwen de opties `--dart-define=KLEINTJE_PROJECT_URL=...` en `--dart-define=KLEINTJE_PROJECT_KEY=...` mee. Gebruik uitsluitend de publieke sleutel. De database en Android-ondertekeningssleutel blijven buiten Git.
 
 ## Eerdere Android-koppeling via wifi (1.2)
 
-Lees [Installeren](INSTALLEREN.md) voor de rechtstreekse koppeling van twee Android-telefoons. Standaard wisselen de apps gegevens uit via TCP 39571 met AES-GCM uit het pakket cryptography. Telefoon 1 luistert en telefoon 2 start het contact. Beide bewaren lokaal het samengevoegde dagboek. De webversie en mobiele builds met REINTJE_SERVER gebruiken de afzonderlijke servermodus die hieronder wordt beschreven.
+Lees [Installeren](INSTALLEREN.md) voor de rechtstreekse koppeling van twee Android-telefoons. Standaard wisselen de apps gegevens uit via TCP 39571 met AES-GCM uit het pakket cryptography. Telefoon 1 luistert en telefoon 2 start het contact. Beide bewaren lokaal het samengevoegde dagboek. De webversie en mobiele builds met KLEINTJE_SERVER gebruiken de afzonderlijke servermodus die hieronder wordt beschreven.
 
-Voor een ondertekende eigen release gebruik je JDK 17, Android SDK 35 en 34 en NDK 27.0.12077973. Stel REINTJE_SIGNING_DIR in op een privémap met je eigen reintje.jks (alias reintje) en een bestand pass met het bijbehorende wachtwoord. Bewaar die map buiten de broncode. Voer flutter pub get en flutter build apk --release uit. Een eigen sleutel kan de meegeleverde APK niet bijwerken.
+Voor een ondertekende eigen release gebruik je JDK 17, Android SDK 35 en 34 en NDK 27.0.12077973. Stel KLEINTJE_SIGNING_DIR in op een privémap met je eigen kleintje.jks (alias kleintje) en een bestand pass met het bijbehorende wachtwoord. Bewaar die map buiten de broncode. Voer flutter pub get en flutter build apk --release uit. Een eigen sleutel kan de meegeleverde APK niet bijwerken.
 
 ## Starten
 
@@ -31,7 +31,7 @@ python3 server.py
 
 Gebruik voor Android of iOS de apparaatnaam uit `flutter devices` in plaats van chrome. Voor iOS is macOS met Xcode vereist. Gebruik voor distributie een eigen app-ID en ondertekening.
 
-Open http://localhost:3000 in een moderne browser. Gebruik Python 3.11 of hoger. Voor alleen het lokale dagboek volstaat ook `flutter run -d chrome`. De server gebruikt standaard poort 3000 en een SQLite-bestand naast server.py. Met PORT en REINTJE_DB kun je beide aanpassen. Voor een mobiele build met delen geef je `--dart-define=REINTJE_SERVER=https://jouw-eigen-domein.nl` mee aan Flutter. Zonder deze instelling ondersteunt de mobiele app directe koppeling.
+Open http://localhost:3000 in een moderne browser. Gebruik Python 3.11 of hoger. Voor alleen het lokale dagboek volstaat ook `flutter run -d chrome`. De server gebruikt standaard poort 3000 en een SQLite-bestand naast server.py. Met PORT en KLEINTJE_DB kun je beide aanpassen. Voor een mobiele build met delen geef je `--dart-define=KLEINTJE_SERVER=https://jouw-eigen-domein.nl` mee aan Flutter. Zonder deze instelling ondersteunt de mobiele app directe koppeling.
 
 ## Nieuwe mogelijkheden
 
