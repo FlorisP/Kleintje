@@ -81,25 +81,24 @@ void main() {
       expect(await Cloud.restore(), isNull);
     },
   );
-  test('Een bestaand project blijft synchroniseren vóór de migratie', () async {
-    final paths = <String>[];
-    final cloud = Cloud(
-      project,
-      transport: MockClient((request) async {
-        paths.add(request.url.path);
-        if (paths.length == 1) return Response('{"code":"PGRST202"}', 404);
-        return Response('{"unchanged":true}', 200);
-      }),
-    )..expires = 4102444800;
-    for (var i = 0; i < 2; i++) {
-      expect((await cloud.call('read', {}))['unchanged'], true);
-    }
-    expect(paths, [
-      '/rest/v1/rpc/kleintje_sync',
-      '/rest/v1/rpc/reintje_sync',
-      '/rest/v1/rpc/reintje_sync',
-    ]);
-  });
+  test(
+    'Bij een ontbrekende functie wordt de oude API niet aangeroepen',
+    () async {
+      final paths = <String>[];
+      final cloud = Cloud(
+        project,
+        transport: MockClient((request) async {
+          paths.add(request.url.path);
+          return Response('{"code":"PGRST202"}', 404);
+        }),
+      )..expires = 4102444800;
+      await expectLater(
+        cloud.call('read', {}),
+        throwsA(contains('databasefunctie ontbreekt')),
+      );
+      expect(paths, ['/rest/v1/rpc/kleintje_sync']);
+    },
+  );
   testWidgets('Zorg toont de QR-scanner en eenmalige projectinstellingen', (
     tester,
   ) async {

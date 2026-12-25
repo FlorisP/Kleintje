@@ -159,18 +159,7 @@ returns jsonb language sql security invoker set search_path = ''
 as $$select kleintje_private.kleintje_sync(op,payload)$$;
 revoke all on function public.kleintje_sync(text,jsonb) from public,anon;
 grant execute on function public.kleintje_sync(text,jsonb) to authenticated;
--- Bestaande APK's mogen dezelfde functie blijven gebruiken.
-do $compat$
-begin
-  if to_regprocedure('public.reintje_sync(text,jsonb)') is not null then
-    execute $wrapper$
-      create or replace function public.reintje_sync(op text, payload jsonb default '{}'::jsonb)
-      returns jsonb language sql security invoker set search_path = ''
-      as $$select public.kleintje_sync(op,payload)$$
-    $wrapper$;
-    revoke all on function public.reintje_sync(text,jsonb) from public,anon;
-    grant execute on function public.reintje_sync(text,jsonb) to authenticated;
-  end if;
-end $compat$;
+-- Verwijder alleen de oude Kleintje-API bij een upgrade.
+drop function if exists public.reintje_sync(text,jsonb) restrict;
 notify pgrst,'reload schema';
 commit;

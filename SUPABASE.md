@@ -12,7 +12,7 @@ Installeer op beide telefoons dezelfde APK over 1.2 of 1.3. Verwijder de bestaan
 
 Kleintje gebruikt het bestaande project **[Projects](https://supabase.com/dashboard/project/fgqrqjhbviavntvhyrol)**. De app gebruikt de project-URL en de publiceerbare sleutel. Een wijziging van de weergavenaam verandert de URL niet. Zijn de telefoons al gekoppeld? Laat de koppeling staan. Je hoeft het SQL-script bij een naamswijziging niet opnieuw uit te voeren.
 
-Vanaf versie 2.2.1 gebruikt de app `public.kleintje_sync`. Het script `kleintje.sql` hernoemt bij een upgrade het bestaande schema in één transactie. Het oude API-adres blijft bij die upgrade beschikbaar voor oudere telefoons. De dagboeken blijven in dezelfde tabellen staan.
+Vanaf versie 2.2.1 gebruikt de app `public.kleintje_sync`. Het script `kleintje.sql` hernoemt bij een upgrade het bestaande schema in één transactie. Het oude API-adres is verwijderd. Gebruik voor synchronisatie op beide telefoons minimaal versie 2.2.1. De dagboeken blijven in dezelfde tabellen staan.
 
 ### Een andere app toevoegen
 
