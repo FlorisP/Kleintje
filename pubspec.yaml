@@ -1,7 +1,7 @@
 name: kleintje
 description: Een Nederlands dagboek voor je baby.
 publish_to: none
-version: 2.2.0+13
+version: 2.2.1+14
 environment:
   sdk: ^3.8.0
 dependencies:

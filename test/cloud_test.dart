@@ -67,7 +67,7 @@ void main() {
           );
         }
         expect(request.headers['Authorization'], 'Bearer new');
-        expect(request.url.path, '/rest/v1/rpc/reintje_sync');
+        expect(request.url.path, '/rest/v1/rpc/kleintje_sync');
         expect(data['op'], 'join');
         expect(data['payload']['code'], code);
         return Response('{"key":"cloud"}', 200);
@@ -81,6 +81,25 @@ void main() {
       expect(await Cloud.restore(), isNull);
     },
   );
+  test('Een bestaand project blijft synchroniseren vóór de migratie', () async {
+    final paths = <String>[];
+    final cloud = Cloud(
+      project,
+      transport: MockClient((request) async {
+        paths.add(request.url.path);
+        if (paths.length == 1) return Response('{"code":"PGRST202"}', 404);
+        return Response('{"unchanged":true}', 200);
+      }),
+    )..expires = 4102444800;
+    for (var i = 0; i < 2; i++) {
+      expect((await cloud.call('read', {}))['unchanged'], true);
+    }
+    expect(paths, [
+      '/rest/v1/rpc/kleintje_sync',
+      '/rest/v1/rpc/reintje_sync',
+      '/rest/v1/rpc/reintje_sync',
+    ]);
+  });
   testWidgets('Zorg toont de QR-scanner en eenmalige projectinstellingen', (
     tester,
   ) async {

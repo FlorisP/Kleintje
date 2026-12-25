@@ -1,39 +1,51 @@
--- Reintje 2.0. Eenmalig uitvoeren in de SQL Editor van je eigen Supabase-project.
+-- Kleintje. Eenmalig uitvoeren in de SQL Editor van je eigen Supabase-project.
 begin;
-create schema if not exists reintje_private;
-revoke all on schema reintje_private from public, anon, authenticated;
+-- Behoud de bestaande tabellen, rechten en koppelingen bij een upgrade.
+do $upgrade$
+begin
+  if to_regnamespace('reintje_private') is not null then
+    if to_regnamespace('kleintje_private') is not null
+       or to_regprocedure('public.kleintje_sync(text,jsonb)') is not null then
+      raise exception 'Beide installaties bestaan. Controleer het project voor de migratie.';
+    end if;
+    alter schema reintje_private rename to kleintje_private;
+    alter function kleintje_private.reintje_sync(text,jsonb) rename to kleintje_sync;
+  end if;
+end $upgrade$;
+create schema if not exists kleintje_private;
+revoke all on schema kleintje_private from public, anon, authenticated;
 
-create table if not exists reintje_private.families (
+create table if not exists kleintje_private.families (
   id uuid primary key default gen_random_uuid(),
   diary jsonb not null, revision bigint not null default 0
 );
-create table if not exists reintje_private.members (
+create table if not exists kleintje_private.members (
   person uuid primary key references auth.users(id) on delete cascade,
-  family uuid not null references reintje_private.families(id) on delete cascade,
+  family uuid not null references kleintje_private.families(id) on delete cascade,
   kind text not null check (kind in ('owner','parent','guest')),
   started timestamptz not null default now(), expires timestamptz
 );
-create table if not exists reintje_private.invites (
+create table if not exists kleintje_private.invites (
   code uuid primary key default gen_random_uuid(),
-  family uuid not null references reintje_private.families(id) on delete cascade,
+  family uuid not null references kleintje_private.families(id) on delete cascade,
   kind text not null check (kind in ('parent','guest')),
   expires timestamptz not null default now()+interval '15 minutes'
 );
-create index if not exists members_family on reintje_private.members(family);
-create index if not exists invites_family on reintje_private.invites(family);
-alter table reintje_private.families enable row level security;
-alter table reintje_private.members enable row level security;
-alter table reintje_private.invites enable row level security;
-revoke all on all tables in schema reintje_private from public, anon, authenticated;
+create index if not exists members_family on kleintje_private.members(family);
+create index if not exists invites_family on kleintje_private.invites(family);
+alter table kleintje_private.families enable row level security;
+alter table kleintje_private.members enable row level security;
+alter table kleintje_private.invites enable row level security;
+revoke all on all tables in schema kleintje_private from public, anon, authenticated;
 
 -- Alleen via deze functie. De identiteit komt uitsluitend uit Supabase Auth.
-create or replace function reintje_private.reintje_sync(op text, payload jsonb default '{}'::jsonb)
+create or replace function kleintje_private.kleintje_sync(op text, payload jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
 declare
   who uuid := auth.uid();
-  member reintje_private.members%rowtype;
-  invite reintje_private.invites%rowtype;
+  member kleintje_private.members%rowtype;
+  invite kleintje_private.invites%rowtype;
   fid uuid;
   data jsonb;
   candidate jsonb := payload->'log';
@@ -51,51 +63,51 @@ begin
     end if;
   end if;
   if op in ('join','create') then
-    delete from reintje_private.members where person=who and expires<=now();
-    if exists(select from reintje_private.members where person=who) then
+    delete from kleintje_private.members where person=who and expires<=now();
+    if exists(select from kleintje_private.members where person=who) then
       return jsonb_build_object('key','cloud');
     end if;
     if op='create' then
-      insert into reintje_private.families(diary) values(candidate) returning id into fid;
-      insert into reintje_private.members(person,family,kind) values(who,fid,'owner');
+      insert into kleintje_private.families(diary) values(candidate) returning id into fid;
+      insert into kleintje_private.members(person,family,kind) values(who,fid,'owner');
     else
-      delete from reintje_private.invites
+      delete from kleintje_private.invites
        where code=(payload->>'code')::uuid and expires>now() returning * into invite;
       if not found then raise exception 'bad_invite'; end if;
-      insert into reintje_private.members(person,family,kind,expires)
+      insert into kleintje_private.members(person,family,kind,expires)
         values(who,invite.family,invite.kind,
           case when invite.kind='guest' then now()+interval '12 hours' end);
     end if;
     return jsonb_build_object('key','cloud');
   end if;
 
-  select * into member from reintje_private.members where person=who
+  select * into member from kleintje_private.members where person=who
     and (expires is null or expires>now());
   if not found then raise exception 'no_access'; end if;
   fid := member.family;
   if op='invite' and member.kind='owner' then
-    delete from reintje_private.invites where family=fid and (expires<=now() or kind=payload->>'role');
-    insert into reintje_private.invites(family,kind) values(fid,payload->>'role')
+    delete from kleintje_private.invites where family=fid and (expires<=now() or kind=payload->>'role');
+    insert into kleintje_private.invites(family,kind) values(fid,payload->>'role')
       returning * into invite;
     return jsonb_build_object('code',invite.code);
   elsif op='revoke' and member.kind='owner' then
-    delete from reintje_private.invites where family=fid;
-    delete from reintje_private.members where family=fid and person<>who;
+    delete from kleintje_private.invites where family=fid;
+    delete from kleintje_private.members where family=fid and person<>who;
     return '{}'::jsonb;
   elsif op='delete' and member.kind='owner' then
-    delete from reintje_private.families where id=fid;
+    delete from kleintje_private.families where id=fid;
     return '{}'::jsonb;
   elsif op='leave' and member.kind<>'owner' then
-    delete from reintje_private.members where person=who;
+    delete from kleintje_private.members where person=who;
     return '{}'::jsonb;
   elsif op is null or op not in ('read','write') then
     raise exception 'forbidden';
   end if;
   if op='write' then
-    select diary,revision into data,rev from reintje_private.families where id=fid for update;
+    select diary,revision into data,rev from kleintje_private.families where id=fid for update;
     if rev is distinct from (payload->>'revision')::bigint then raise exception 'conflict'; end if;
   else
-    select diary,revision into data,rev from reintje_private.families where id=fid;
+    select diary,revision into data,rev from kleintje_private.families where id=fid;
     if rev=(payload->>'revision')::bigint then return jsonb_build_object('unchanged',true); end if;
   end if;
   if member.kind='guest' then
@@ -131,7 +143,7 @@ begin
     data := candidate;
   end if;
   if op='write' then
-    update reintje_private.families set diary=data,revision=revision+1 where id=fid returning revision into rev;
+    update kleintje_private.families set diary=data,revision=revision+1 where id=fid returning revision into rev;
   end if;
   if member.kind='guest' then
     data := data || jsonb_build_object('entries',recent,'stock','[]'::jsonb,'note','');
@@ -139,13 +151,26 @@ begin
   return jsonb_build_object('log',data,'role',member.kind,'revision',rev,
      'expiry',floor(extract(epoch from member.expires))::bigint);
 end $$;
-revoke all on function reintje_private.reintje_sync(text,jsonb) from public,anon;
-grant usage on schema reintje_private to authenticated;
-grant execute on function reintje_private.reintje_sync(text,jsonb) to authenticated;
-create or replace function public.reintje_sync(op text, payload jsonb default '{}'::jsonb)
+revoke all on function kleintje_private.kleintje_sync(text,jsonb) from public,anon;
+grant usage on schema kleintje_private to authenticated;
+grant execute on function kleintje_private.kleintje_sync(text,jsonb) to authenticated;
+create or replace function public.kleintje_sync(op text, payload jsonb default '{}'::jsonb)
 returns jsonb language sql security invoker set search_path = ''
-as $$select reintje_private.reintje_sync(op,payload)$$;
-revoke all on function public.reintje_sync(text,jsonb) from public,anon;
-grant execute on function public.reintje_sync(text,jsonb) to authenticated;
+as $$select kleintje_private.kleintje_sync(op,payload)$$;
+revoke all on function public.kleintje_sync(text,jsonb) from public,anon;
+grant execute on function public.kleintje_sync(text,jsonb) to authenticated;
+-- Bestaande APK's mogen dezelfde functie blijven gebruiken.
+do $compat$
+begin
+  if to_regprocedure('public.reintje_sync(text,jsonb)') is not null then
+    execute $wrapper$
+      create or replace function public.reintje_sync(op text, payload jsonb default '{}'::jsonb)
+      returns jsonb language sql security invoker set search_path = ''
+      as $$select public.kleintje_sync(op,payload)$$
+    $wrapper$;
+    revoke all on function public.reintje_sync(text,jsonb) from public,anon;
+    grant execute on function public.reintje_sync(text,jsonb) to authenticated;
+  end if;
+end $compat$;
 notify pgrst,'reload schema';
 commit;

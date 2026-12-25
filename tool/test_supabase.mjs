@@ -7,9 +7,9 @@ insert into auth.users select gen_random_uuid() from generate_series(1,5);`)
 const people=(await db.query('select * from auth.users')).rows
 for(let i=0;i<2;i++)await db.exec(fs.readFileSync(new URL('../kleintje.sql',import.meta.url),'utf8'))
 const as=async (i)=>db.exec("reset role; set role authenticated; set app.who='"+people[i].id+"'")
-const call=async (op,x={})=>(await db.query("select public.reintje_sync($1,$2) as res",[op,JSON.stringify(x)])).rows[0].res
+const call=async (op,x={})=>(await db.query("select public.kleintje_sync($1,$2) as res",[op,JSON.stringify(x)])).rows[0].res
 await as(0)
-await assert.rejects(db.query('select * from reintje_private.families'))
+await assert.rejects(db.query('select * from kleintje_private.families'))
 let log={entries:[{at:'2020-01-01T00:00:00Z',kind:'wet',ml:0}],note:'privé',stock:[{}],goal:150}
 await call('create',{log})
 const parent=await call('invite',{role:'parent'})

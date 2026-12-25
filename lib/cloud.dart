@@ -36,6 +36,7 @@ class Cloud {
   final http.Client client;
   String _access = '', _refresh = '';
   int expires = 0;
+  String _rpc = '/rest/v1/rpc/kleintje_sync';
   Cloud(this.project, {http.Client? transport})
     : client = transport ?? http.Client();
   static Future<Cloud?> restore() async {
@@ -92,10 +93,24 @@ class Cloud {
   Future<Map> call(String op, Map payload) async {
     if (DateTime.now().millisecondsSinceEpoch ~/ 1000 >= expires) await login();
     final args = {'op': op, 'payload': payload};
-    var r = await post('/rest/v1/rpc/reintje_sync', args, auth: true);
+    Future<http.Response> send() async {
+      final result = await post(_rpc, args, auth: true);
+      // Een ouder project kan de nieuwe functie nog missen.
+      if (result.statusCode == 404 &&
+          _rpc.endsWith('/kleintje_sync') &&
+          result.body.contains('PGRST202')) {
+        const previous = '/rest/v1/rpc/reintje_sync';
+        final retry = await post(previous, args, auth: true);
+        if (retry.statusCode == 200) _rpc = previous;
+        return retry;
+      }
+      return result;
+    }
+
+    var r = await send();
     if (r.statusCode == 401) {
       await login();
-      r = await post('/rest/v1/rpc/reintje_sync', args, auth: true);
+      r = await send();
     }
     if (r.statusCode == 404)
       throw 'De databasefunctie ontbreekt. Voer kleintje.sql uit in de SQL Editor.';

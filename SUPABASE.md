@@ -12,9 +12,11 @@ Installeer op beide telefoons dezelfde APK over 1.2 of 1.3. Verwijder de bestaan
 
 Kleintje gebruikt het bestaande project **[Projects](https://supabase.com/dashboard/project/fgqrqjhbviavntvhyrol)**. De app gebruikt de project-URL en de publiceerbare sleutel. Een wijziging van de weergavenaam verandert de URL niet. Zijn de telefoons al gekoppeld? Laat de koppeling staan. Je hoeft het SQL-script bij een naamswijziging niet opnieuw uit te voeren.
 
+Vanaf versie 2.2.1 gebruikt de app `public.kleintje_sync`. Het script `kleintje.sql` hernoemt bij een upgrade het bestaande schema in één transactie. Het oude API-adres blijft bij die upgrade beschikbaar voor oudere telefoons. De dagboeken blijven in dezelfde tabellen staan.
+
 ### Een andere app toevoegen
 
-- Geef elke app een eigen schema en unieke functienamen. Laat `reintje_private` en `public.reintje_sync` voor Kleintje intact. Voer alleen de migraties van de nieuwe app uit.
+- Geef elke app een eigen schema en unieke functienamen. Laat `kleintje_private` en `public.kleintje_sync` voor Kleintje intact. Voer alleen de migraties van de nieuwe app uit.
 - Geef alleen de benodigde rechten. Zet RLS aan op tabellen en controleer per gebruiker wie bij welke gegevens mag. Test met een gebruiker zonder toegang. Een schema of een eigen publiceerbare sleutel per app biedt op zichzelf geen toegangscontrole.
 - Alle apps delen Supabase Auth, de aanmeldinstellingen en de capaciteit van het project. Ook anonieme sessies krijgen de rol `authenticated`. Controleer daarom lidmaatschap of eigendom. Gebruik per app aparte sessieopslag als webapps dezelfde browseropslag delen.
 - Houd beheersleutels buiten apps. Geef alleen vertrouwde beheerders projecttoegang. Kies een apart project als apps afzonderlijke beheerders, gebruikersbestanden of beveiligingsinstellingen nodig hebben.
@@ -23,8 +25,8 @@ Kleintje gebruikt het bestaande project **[Projects](https://supabase.com/dashbo
 
 1. Open het bedoelde project in het [Supabase-dashboard](https://supabase.com/dashboard). Bewaar het databasewachtwoord veilig buiten de app.
 2. Open Authentication → Sign In / Providers. Zoek **Anonymous Sign-Ins**, schakel deze optie in en sla op. Laat nieuwe aanmeldingen toe. De app ondersteunt geen CAPTCHA op de aanmelding.
-3. Open SQL Editor → New query. Kopieer het volledige bestand kleintje.sql, plak het in het lege venster en klik op Run. De melding “Success. No rows returned” is normaal. Het script maakt een privéschema, drie tabellen en de functie public.reintje_sync aan. De tabellen zijn niet direct toegankelijk voor de app. Je hoeft geen Realtime-tabellen aan te zetten.
-4. Zoek via Connect of Project Settings de **Project URL** en onder API Keys de **Publishable key**. Gebruik de URL die eindigt op .supabase.co en de sleutel die begint met sb_publishable_. Gebruik geen databasewachtwoord, service_role of sb_secret_ sleutel. De Data API moet aanstaan met public als toegankelijk schema. Houd reintje_private privé.
+3. Open SQL Editor → New query. Kopieer het volledige bestand kleintje.sql, plak het in het lege venster en klik op Run. De melding “Success. No rows returned” is normaal. Het script maakt een privéschema, drie tabellen en de functie public.kleintje_sync aan. De tabellen zijn niet direct toegankelijk voor de app. Je hoeft geen Realtime-tabellen aan te zetten.
+4. Zoek via Connect of Project Settings de **Project URL** en onder API Keys de **Publishable key**. Gebruik de URL die eindigt op .supabase.co en de sleutel die begint met sb_publishable_. Gebruik geen databasewachtwoord, service_role of sb_secret_ sleutel. De Data API moet aanstaan met public als toegankelijk schema. Houd kleintje_private privé.
 
 ## De telefoons koppelen
 
