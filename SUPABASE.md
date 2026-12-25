@@ -1,4 +1,4 @@
-# Kleintje 2.0 op twee Android-telefoons
+# Kleintje op twee Android-telefoons
 
 ## Voor je begint
 
@@ -8,9 +8,20 @@ Installeer op beide telefoons dezelfde APK over 1.2 of 1.3. Verwijder de bestaan
 
 **Al rechtstreeks gekoppeld via wifi of Tailscale?** Open eerst beide apps, laat ze synchroniseren en controleer de beide dagboeken. Verbreek vervolgens op beide toestellen de oude koppeling onder Zorg → Samen zorgen. De lokale kopieën blijven staan. Gebruik het toestel met het volledige dagboek als eerste telefoon. Alleen dat dagboek wordt gekopieerd. De tweede telefoon houdt zijn lokale gegevens apart. Als je een centrale Tailscale-server gebruikte, blijven de gegevens op die server. Deze versie importeert ze niet automatisch.
 
-## Eenmalig in het Supabase-dashboard
+## Gedeeld Supabase-project
 
-1. Open https://supabase.com/dashboard en maak een apart project voor Kleintje. Kies desgewenst een Europese regio. Bewaar het databasewachtwoord veilig buiten de app.
+Kleintje gebruikt het bestaande project **[Projects](https://supabase.com/dashboard/project/fgqrqjhbviavntvhyrol)**. De app gebruikt de project-URL en de publiceerbare sleutel. Een wijziging van de weergavenaam verandert de URL niet. Zijn de telefoons al gekoppeld? Laat de koppeling staan. Je hoeft het SQL-script bij een naamswijziging niet opnieuw uit te voeren.
+
+### Een andere app toevoegen
+
+- Geef elke app een eigen schema en unieke functienamen. Laat `reintje_private` en `public.reintje_sync` voor Kleintje intact. Voer alleen de migraties van de nieuwe app uit.
+- Geef alleen de benodigde rechten. Zet RLS aan op tabellen en controleer per gebruiker wie bij welke gegevens mag. Test met een gebruiker zonder toegang. Een schema of een eigen publiceerbare sleutel per app biedt op zichzelf geen toegangscontrole.
+- Alle apps delen Supabase Auth, de aanmeldinstellingen en de capaciteit van het project. Ook anonieme sessies krijgen de rol `authenticated`. Controleer daarom lidmaatschap of eigendom. Gebruik per app aparte sessieopslag als webapps dezelfde browseropslag delen.
+- Houd beheersleutels buiten apps. Geef alleen vertrouwde beheerders projecttoegang. Kies een apart project als apps afzonderlijke beheerders, gebruikersbestanden of beveiligingsinstellingen nodig hebben.
+
+## Eenmalige installatie in een leeg project
+
+1. Open het bedoelde project in het [Supabase-dashboard](https://supabase.com/dashboard). Bewaar het databasewachtwoord veilig buiten de app.
 2. Open Authentication → Sign In / Providers. Zoek **Anonymous Sign-Ins**, schakel deze optie in en sla op. Laat nieuwe aanmeldingen toe. De app ondersteunt geen CAPTCHA op de aanmelding.
 3. Open SQL Editor → New query. Kopieer het volledige bestand kleintje.sql, plak het in het lege venster en klik op Run. De melding “Success. No rows returned” is normaal. Het script maakt een privéschema, drie tabellen en de functie public.reintje_sync aan. De tabellen zijn niet direct toegankelijk voor de app. Je hoeft geen Realtime-tabellen aan te zetten.
 4. Zoek via Connect of Project Settings de **Project URL** en onder API Keys de **Publishable key**. Gebruik de URL die eindigt op .supabase.co en de sleutel die begint met sb_publishable_. Gebruik geen databasewachtwoord, service_role of sb_secret_ sleutel. De Data API moet aanstaan met public als toegankelijk schema. Houd reintje_private privé.
