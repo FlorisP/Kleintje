@@ -1,89 +1,6 @@
 part of 'main.dart';
 
-List<TextInputFormatter> get _mlFormat => [
-  FilteringTextInputFormatter.digitsOnly,
-  LengthLimitingTextInputFormatter(4),
-];
-
 extension Invoer on _HomeState {
-  Future<void> saveMilk() async {
-    if (savingMilk) return;
-    final value = int.tryParse(quickMilk.text) ?? 0;
-    if (value < 1) {
-      warning('Vul de gedronken hoeveelheid in ml in.');
-      return;
-    }
-    final entry = Entry(Kind.milk, DateTime.now(), ml: value);
-    updateView(() => savingMilk = true);
-    try {
-      await change(() => log.entries.add(entry));
-      if (!mounted || !log.entries.any((e) => e.uid == entry.uid)) return;
-      quickMilk.clear();
-      FocusScope.of(context).unfocus();
-      warning('$value ml gedronken om ${clock(entry.at)}');
-    } finally {
-      if (mounted) updateView(() => savingMilk = false);
-    }
-  }
-
-  Widget quickEntry() {
-    final feeds = log.entries.where((e) => e.kind == Kind.milk).toList()
-      ..sort((a, b) => b.at.compareTo(a.at));
-    final recent = feeds.map((e) => e.ml).toSet().take(3);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: quickMilk,
-                enabled: !savingMilk,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.done,
-                inputFormatters: _mlFormat,
-                decoration: const InputDecoration(
-                  labelText: 'Gedronken',
-                  suffixText: 'ml',
-                  border: OutlineInputBorder(),
-                ),
-                onSubmitted: (_) => saveMilk(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 54),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-              ),
-              onPressed: savingMilk ? null : saveMilk,
-              child: const Text('Nu opslaan'),
-            ),
-          ],
-        ),
-        if (recent.isNotEmpty)
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final ml in recent)
-                ActionChip(
-                  label: Text('$ml ml'),
-                  onPressed: savingMilk
-                      ? null
-                      : () {
-                          quickMilk.text = '$ml';
-                          quickMilk.selection = TextSelection.collapsed(
-                            offset: quickMilk.text.length,
-                          );
-                        },
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-
   Future<void> earlierTimer(bool sleep) async {
     final original = sleep ? log.asleep! : log.made!;
     final originalSip = log.sip;
@@ -113,7 +30,7 @@ extension Invoer on _HomeState {
     final t = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(result),
-      initialEntryMode: TimePickerEntryMode.input,
+      initialEntryMode: TimePickerEntryMode.dialOnly,
       helpText: sip
           ? 'Eerste slok'
           : sleep
@@ -170,10 +87,14 @@ extension Invoer on _HomeState {
   Future<void> past(DateTime d) async {
     if (savingMilk) return;
     FocusScope.of(context).unfocus();
-    final initial = tab == 0 ? quickMilk.text : '';
+    final initial = tab == 0 && inputTab == 0 ? milkDraft : 0;
     await sheet<void>('Achteraf invullen', [
       _PastEntry(
         date: d,
+        initialKind: tab == 0
+            ? [Kind.milk, Kind.wet, Kind.sleep][inputTab]
+            : Kind.milk,
+        chosen: tab == 0 ? moments[inputTab] : null,
         draft: initial,
         guest: family.guest,
         save: (entry) async {
@@ -186,8 +107,10 @@ extension Invoer on _HomeState {
           if (!mounted || !log.entries.any((e) => e.uid == entry.uid)) {
             return 'Opslaan niet bevestigd. Controleer het dagboek voor je opnieuw probeert.';
           }
-          if (entry.kind == Kind.milk && initial.isNotEmpty) quickMilk.clear();
+          if (entry.kind == Kind.milk && initial > 0)
+            updateView(() => milkDraft = 0);
           if (tab == 1) updateView(() => history = day(entry.at));
+          if (tab == 0) updateView(() => moments[inputTab] = null);
           final label = entry.kind == Kind.milk
               ? '${entry.ml} ml'
               : names[entry.kind.index];
@@ -201,11 +124,15 @@ extension Invoer on _HomeState {
 
 class _PastEntry extends StatefulWidget {
   final DateTime date;
-  final String draft;
+  final int draft;
+  final Kind initialKind;
+  final DateTime? chosen;
   final bool guest;
   final Future<String?> Function(Entry) save;
   const _PastEntry({
     required this.date,
+    required this.initialKind,
+    required this.chosen,
     required this.draft,
     required this.guest,
     required this.save,
@@ -215,8 +142,8 @@ class _PastEntry extends StatefulWidget {
 }
 
 class _PastEntryState extends State<_PastEntry> {
-  Kind kind = Kind.milk;
-  late final amount = TextEditingController(text: widget.draft);
+  late Kind kind = widget.initialKind;
+  late int amount = widget.draft;
   late DateTime at;
   late DateTime end;
   DateTime? made;
@@ -234,13 +161,7 @@ class _PastEntryState extends State<_PastEntry> {
       t.hour,
       t.minute,
     );
-    at = end;
-  }
-
-  @override
-  void dispose() {
-    amount.dispose();
-    super.dispose();
+    at = widget.chosen ?? end;
   }
 
   void update(VoidCallback edit) {
@@ -276,6 +197,7 @@ class _PastEntryState extends State<_PastEntry> {
                   final picked = await showDatePicker(
                     context: context,
                     initialDate: day(value).isAfter(today) ? today : value,
+                    initialEntryMode: DatePickerEntryMode.calendarOnly,
                     firstDate: DateTime(1900),
                     lastDate: today,
                     helpText: label,
@@ -304,7 +226,7 @@ class _PastEntryState extends State<_PastEntry> {
                   context: context,
                   initialTime: TimeOfDay.fromDateTime(value),
                   helpText: label,
-                  initialEntryMode: TimePickerEntryMode.input,
+                  initialEntryMode: TimePickerEntryMode.dialOnly,
                 );
                 if (time != null)
                   update(
@@ -329,7 +251,7 @@ class _PastEntryState extends State<_PastEntry> {
   Future<void> submit() async {
     if (saving) return;
     final now = DateTime.now();
-    final ml = kind == Kind.milk ? int.tryParse(amount.text) ?? 0 : 0;
+    final ml = kind == Kind.milk ? amount : 0;
     final sleep = kind == Kind.sleep;
     final preparation = kind == Kind.milk || kind == Kind.discarded
         ? made
@@ -391,17 +313,7 @@ class _PastEntryState extends State<_PastEntry> {
             ),
           gap,
           if (kind == Kind.milk) ...[
-            TextField(
-              controller: amount,
-              keyboardType: TextInputType.number,
-              inputFormatters: _mlFormat,
-              decoration: const InputDecoration(
-                labelText: 'Gedronken melk',
-                suffixText: 'ml',
-                border: OutlineInputBorder(),
-              ),
-              onSubmitted: (_) => submit(),
-            ),
+            _Volume(value: amount, onChanged: (v) => update(() => amount = v)),
             gap,
           ],
           moment(

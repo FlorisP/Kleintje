@@ -80,6 +80,10 @@ def api(db, route, key, payload):
             if (updated['goal'] != log['goal'] or incoming[:len(old)] != old
                     or len(added) > 1 or any(not recent(e, since) for e in added)):
                 return 422, {}
+            volume = updated.get('pickedMl') if updated.get('made') else None
+            if volume is not None and (type(volume) is not int or not 1 <= volume <= 9999):
+                return 422, {}
+            log['pickedMl'] = volume
             log['entries'].extend(added)
             for k in ('made', 'sip', 'asleep'):
                 log[k] = updated[k]

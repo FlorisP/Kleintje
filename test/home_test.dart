@@ -40,20 +40,25 @@ void main() {
     expect(find.text('Kleintje'), findsOneWidget);
     await tap('Dagminimum instellen');
     await input('530');
-    await tap('Flesje');
-    await tap('Nu gemaakt');
+    await tap('120');
+    await tap('Gepakt');
+    expect(Log.read(store.values['reintje1']!).entries, isEmpty);
     await tap('Eerste slok nu');
-    await tap('Gedronken ml invullen');
-    await input('70');
+    await tap('60');
+    await tap('+10');
+    await tap('Gegeven');
     expect(find.text('Nog 460 ml tot minimum'), findsOneWidget);
     await tap('Luier');
     await tap('Plas en poep');
     await tap('Slapen');
+    await tap('In slaap');
     await tap('Wakker');
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(Kleintje(storage: store));
     await tester.pumpAndSettle();
     expect(find.text('Nog 460 ml tot minimum'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -390));
+    await tester.pumpAndSettle();
     await tap('Ze jammert • Wat kan ik doen?');
     expect(find.text('Luier controleren'), findsOneWidget);
     await tap('Terug');
@@ -72,9 +77,7 @@ void main() {
     final store = Memory();
     Log saved() => Log.read(store.values['reintje1']!);
     Future<void> tap(String text) async {
-      final item = text == 'Flesje'
-          ? find.text(text).first
-          : find.text(text).last;
+      final item = find.text(text).last;
       await t.ensureVisible(item);
       await t.pumpAndSettle();
       await t.tap(item);
@@ -83,11 +86,20 @@ void main() {
 
     await t.pumpWidget(Kleintje(storage: store));
     await t.pumpAndSettle();
-    expect(find.text('Nu opslaan').hitTestable(), findsOneWidget);
-    await t.enterText(find.byType(TextField), '85');
-    await tap('Nu opslaan');
+    expect(find.text('Gegeven').hitTestable(), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await t.tap(find.byIcon(Icons.schedule).first);
+    await t.pumpAndSettle();
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    Navigator.of(t.element(find.byType(TimePickerDialog))).pop();
+    await t.pumpAndSettle();
+    await tap('90');
+    await t.tap(find.byTooltip('5 ml minder'));
+    await t.pumpAndSettle();
+    await tap('Gegeven');
     expect(saved().entries.single.ml, 85);
-    await t.tap(find.widgetWithText(ActionChip, '85 ml'));
+    await tap('85');
     await t.pumpAndSettle();
     expect(saved().entries.length, 1);
     await tap('Achteraf invullen');
@@ -102,8 +114,8 @@ void main() {
       DateTime.now().difference(feed.at).inMinutes,
       inInclusiveRange(30, 31),
     );
-    await tap('Flesje');
-    await tap('Nu gemaakt');
+    await tap('120');
+    await tap('Gepakt');
     final made = saved().made;
     expect(made, isNotNull);
     await tap('Achteraf invullen');
@@ -138,10 +150,54 @@ void main() {
     await tap(find.byIcon(Icons.menu_book_rounded));
     await tap(find.byTooltip('Vorige dag'));
     await tap(find.text('Registratie toevoegen'));
-    await t.enterText(find.byType(TextField), '115');
+    await tap(find.widgetWithText(ChoiceChip, '120').last);
+    await tap(find.byTooltip('5 ml minder').last);
     await tap(find.text('Opslaan'));
     expect(saved().total(DateTime.now()), 0);
     expect(saved().total(shift(DateTime.now(), -1)), 115);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Gepakt overleeft een herstart, alleen Gegeven telt', (t) async {
+    final store = Memory();
+    Log saved() => Log.read(store.values['reintje1']!);
+    Future<void> tap(String label) async {
+      final item = find.text(label).first;
+      await t.ensureVisible(item);
+      await t.pumpAndSettle();
+      await t.tap(item);
+      await t.pumpAndSettle();
+    }
+
+    await t.pumpWidget(Kleintje(storage: store));
+    await t.pumpAndSettle();
+    await tap('120');
+    await tap('−30 min');
+    await tap('Gepakt');
+    final start = saved().made!;
+    expect(saved().pickedMl, 120);
+    expect(saved().entries, isEmpty);
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(Kleintje(storage: store));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Gepakt · 120 ml'), findsOneWidget);
+    await tap('Luier');
+    await tap('Plasluier');
+    await tap('Melk');
+    await tap('90');
+    await t.tap(find.byTooltip('5 ml minder'));
+    await t.pumpAndSettle();
+    await tap('−15 min');
+    await tap('Gegeven');
+    final log = saved();
+    expect(log.made, isNull);
+    expect(log.pickedMl, isNull);
+    final entry = log.entries.singleWhere((e) => e.kind == Kind.milk);
+    expect(entry.made, start);
+    expect(entry.at.difference(start).inMinutes, 15);
+    expect(entry.pickedMl, 120);
+    expect(log.total(entry.at), 85);
+    expect(find.byType(TextField), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
 }

@@ -13,7 +13,7 @@ class Replica {
   Map toJson() => {'versions': versions, 'removed': removed.toList()..sort()};
   static const fields = {
     'sleep': ['asleep'],
-    'bottle': ['made', 'sip'],
+    'bottle': ['made', 'sip', 'pickedMl'],
     'note': ['note'],
     'goal': ['goal'],
   };

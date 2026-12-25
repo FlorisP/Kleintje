@@ -23,11 +23,22 @@ await call('join',guest)
 const view=(await call('read')).log
 assert.equal(view.entries.length,0);assert.equal(view.note,'')
 await assert.rejects(call('delete'),/forbidden/)
-view.entries.push({at:new Date().toISOString(),kind:'milk',ml:35})
+view.made = new Date().toISOString()
+view.pickedMl = 120
 await call('write',{log:view,revision:1})
+await as(1)
+assert.equal((await call('read')).log.pickedMl,120)
+await as(2)
+view.entries.push({at:new Date().toISOString(),kind:'milk',ml:35,pickedMl:120,made:view.made})
+view.made = null
+delete view.pickedMl
 await call('write',{log:view,revision:2})
 await as(0)
-assert.equal((await call('read')).log.entries.length,2)
+const finished=(await call('read')).log
+assert.equal(finished.pickedMl,null)
+assert.equal(finished.entries.length,2)
+assert.equal(finished.entries[1].ml,35)
+assert.equal(finished.entries[1].pickedMl,120)
 assert.equal((await call('read',{revision:3})).unchanged,true)
 await call('revoke'); await as(1);await assert.rejects(call('read'),/no_access/)
 await as(0);await call('delete');await assert.rejects(call('read'),/no_access/)

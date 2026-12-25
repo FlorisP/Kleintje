@@ -25,6 +25,7 @@ part 'tools.dart';
 part 'onboarding.dart';
 part 'voice.dart';
 part 'invoer.dart';
+part 'tabs.dart';
 
 final night = ValueNotifier(false);
 
@@ -211,7 +212,9 @@ class _HomeState extends State<Home> {
     }
   }
 
-  final quickMilk = TextEditingController();
+  int inputTab = 0;
+  int milkDraft = 0;
+  final moments = <DateTime?>[null, null, null];
   bool savingMilk = false;
 
   Future<void> change(VoidCallback action) async {
@@ -261,7 +264,6 @@ class _HomeState extends State<Home> {
 
   @override
   void dispose() {
-    quickMilk.dispose();
     peer.stop();
     timer?.cancel();
     super.dispose();
@@ -356,27 +358,6 @@ class _HomeState extends State<Home> {
       'Nu gemaakt',
     ))
       change(() => log.made = now);
-  }
-
-  Future<void> finish() async {
-    final value = await amount(
-      'Hoeveel heeft ze gedronken?',
-      'Vul alleen de gedronken melk in. Gooi het restje nu weg.',
-    );
-    if (value != null) change(() => log.finish(value, now));
-  }
-
-  Future<void> diaper([DateTime? at]) async {
-    final choice = await sheet<Kind>('Luier verschoond', [
-      for (final kind in [Kind.dirty, Kind.wet, Kind.both])
-        ListTile(
-          leading: const Icon(Icons.child_care),
-          title: Text(names[kind.index]),
-          trailing: const Icon(Icons.add),
-          onTap: () => Navigator.pop(context, kind),
-        ),
-    ]);
-    if (choice != null) change(() => log.entries.add(Entry(choice, at ?? now)));
   }
 
   void warning(String message) {
@@ -487,7 +468,7 @@ class _HomeState extends State<Home> {
       children: children,
     ),
   );
-  Widget active() {
+  Widget active({bool compact = false}) {
     final left = log.deadline.difference(now);
     final expired = log.expired(now);
     return panel(expired ? const Color(0xffffd6ce) : mint, [
@@ -497,14 +478,15 @@ class _HomeState extends State<Home> {
             : 'Nog ${two(left.inMinutes)}:${two(left.inSeconds % 60)}',
         23,
       ),
+      if (!compact)
+        Text(
+          'Gepakt${log.pickedMl == null ? '' : ' · ${log.pickedMl} ml'} om ${clock(log.made!)}${log.sip == null ? "" : " · Eerste slok ${clock(log.sip!)}"}',
+        ),
       Text(
-        'Gemaakt om ${clock(log.made!)}${log.sip == null ? "" : " · Eerste slok ${clock(log.sip!)}"}',
-      ),
-      Text(
-        'Uiterlijk weg om ${clock(log.deadline)}. Na de voeding meteen weggooien.',
+        'Voor net bereide kunstvoeding op kamertemperatuur. Geef direct en volg kortere tijden op de verpakking. Uiterlijk weg om ${clock(log.deadline)}. Na de voeding meteen weggooien.',
       ),
       gap,
-      if (log.sip == null && !expired)
+      if (!compact && log.sip == null && !expired)
         FilledButton(
           onPressed: () {
             if (!log.expired(DateTime.now())) change(() => log.sip = now);
@@ -516,10 +498,13 @@ class _HomeState extends State<Home> {
         icon: const Icon(Icons.history),
         label: const Text('Eerder gemaakt of gedronken'),
       ),
-      if (log.sip != null)
+      if (tab != 0 || inputTab != 0)
         FilledButton(
-          onPressed: finish,
-          child: const Text('Gedronken ml invullen'),
+          onPressed: () => setState(() {
+            tab = 0;
+            inputTab = 0;
+          }),
+          child: const Text('Naar melk'),
         ),
       TextButton(
         onPressed: () async {
@@ -535,31 +520,6 @@ class _HomeState extends State<Home> {
     ]);
   }
 
-  Widget action(String label, IconData icon, Color color, VoidCallback tap) =>
-      Expanded(
-        child: Material(
-          color: tone(color),
-          borderRadius: BorderRadius.circular(20),
-          child: InkWell(
-            onTap: tap,
-            borderRadius: BorderRadius.circular(20),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 2),
-              child: Column(
-                children: [
-                  Icon(icon, size: 28, color: night.value ? Colors.white : ink),
-                  const SizedBox(height: 6),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
   Widget hero(int milk) {
     final goalSet = log.goal > 0;
     return panel(peach, [
@@ -636,10 +596,11 @@ class _HomeState extends State<Home> {
   Future<void> detail(Entry e) async {
     final lines = [
       date(e.at),
-      if (e.made != null) 'Bereid op ${date(e.made!)} om ${clock(e.made!)}',
+      if (e.pickedMl != null) '${e.pickedMl} ml gepakt',
+      if (e.made != null) 'Gepakt op ${date(e.made!)} om ${clock(e.made!)}',
       if (e.kind != Kind.discarded)
         '${e.made != null ? "Eerste slok" : "Tijd"} ${clock(e.at)}',
-      if (e.end != null) 'Einde ${clock(e.end!)}',
+      if (e.end != null && e.end != e.at) 'Einde ${clock(e.end!)}',
       if (e.ml > 0) '${e.ml} ml gedronken',
     ];
     if (await confirm(
@@ -686,7 +647,11 @@ class _HomeState extends State<Home> {
                   '${length(e.end!.difference(e.at))} • tot ${clock(e.end!)}',
                 )
               : e.ml > 0
-              ? Text('${e.ml} ml')
+              ? Text(
+                  e.pickedMl == null
+                      ? '${e.ml} ml'
+                      : '${e.ml} ml gegeven · ${e.pickedMl} ml gepakt',
+                )
               : null,
           trailing: Text(e.at.isBefore(day(d)) ? 'Gisteren' : clock(e.at)),
           onTap: family.guest ? null : () => detail(e),
@@ -809,7 +774,7 @@ class _HomeState extends State<Home> {
           ),
           NavigationDestination(
             icon: Icon(Icons.menu_book_rounded),
-            label: 'Dagboek',
+            label: 'Overzicht',
           ),
           NavigationDestination(
             icon: Icon(Icons.favorite_border),
@@ -890,55 +855,7 @@ class _HomeState extends State<Home> {
                   ...stockPage()
                 else ...[
                   if (home) ...[
-                    if (log.made != null) active() else quickEntry(),
-                    if (!family.guest && log.made == null)
-                      OutlinedButton.icon(
-                        onPressed: () => past(day(DateTime.now())),
-                        icon: const Icon(Icons.history),
-                        label: const Text('Achteraf invullen'),
-                      ),
-                    gap,
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        action(
-                          log.made == null
-                              ? 'Flesje'
-                              : family.guest
-                              ? 'Losse ml'
-                              : 'Achteraf invullen',
-                          Icons.water_drop_rounded,
-                          mint,
-                          log.made == null
-                              ? bottle
-                              : () => past(day(DateTime.now())),
-                        ),
-                        const SizedBox(width: 10),
-                        action(
-                          log.asleep == null ? 'Slapen' : 'Wakker',
-                          Icons.bedtime_rounded,
-                          lilac,
-                          sleep,
-                        ),
-                        const SizedBox(width: 10),
-                        action(
-                          'Luier',
-                          Icons.child_care,
-                          peach,
-                          () => diaper(),
-                        ),
-                      ],
-                    ),
-                    if (log.asleep != null) ...[
-                      gap,
-                      TextButton.icon(
-                        onPressed: () => earlierTimer(true),
-                        icon: const Icon(Icons.edit_outlined),
-                        label: Text(
-                          'Slaapt sinds ${clock(log.asleep!)} · ${length(now.difference(log.asleep!))}',
-                        ),
-                      ),
-                    ],
+                    entryTabs(),
                     gap,
                     hero(log.total(today)),
                     gap,

@@ -13,12 +13,15 @@ class Entry {
   final DateTime at;
   final int ml;
   final DateTime? end, made;
-  Entry(this.kind, this.at, {this.ml = 0, this.end, this.made}) : uid = newId();
+  final int? pickedMl;
+  Entry(this.kind, this.at, {this.ml = 0, this.end, this.made, this.pickedMl})
+    : uid = newId();
   Entry.from(Map data)
     : uid = data['uid'],
       kind = Kind.values.byName(data['kind']),
       at = parse(data['at'])!,
       ml = data['ml'],
+      pickedMl = data['pickedMl'],
       end = parse(data['end']),
       made = parse(data['made']);
   Map toJson() => {
@@ -28,6 +31,7 @@ class Entry {
     'ml': ml,
     'end': stamp(end),
     'made': stamp(made),
+    if (pickedMl != null) 'pickedMl': pickedMl,
   };
 }
 
@@ -62,6 +66,7 @@ class Log {
       stock.where((p) => p.frozen == frozen).fold(0, (n, p) => n + p.ml);
 
   int goal = 0;
+  int? pickedMl;
   DateTime? made, sip, asleep;
   List<Entry> entries = [];
   Log();
@@ -71,6 +76,7 @@ class Log {
     note = data['note'] ?? '';
     stock = [for (final p in data['stock'] ?? []) Portion.from(p)];
     made = parse(data['made']);
+    pickedMl = made == null ? null : data['pickedMl'];
     sip = parse(data['sip']);
     asleep = parse(data['asleep']);
     entries = [for (final item in data['entries']) Entry.from(item)];
@@ -80,6 +86,7 @@ class Log {
     'stock': stock,
     'note': note,
     'made': stamp(made),
+    if (pickedMl != null) 'pickedMl': pickedMl,
     'sip': stamp(sip),
     'asleep': stamp(asleep),
     'entries': entries,
@@ -98,10 +105,12 @@ class Log {
         sip ?? now,
         ml: amount,
         made: made,
+        pickedMl: pickedMl,
         end: now,
       ),
     );
     made = sip = null;
+    pickedMl = null;
   }
 
   List<Entry> on(DateTime date) =>

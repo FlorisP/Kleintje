@@ -117,7 +117,15 @@ begin
         recent := recent || jsonb_build_array(extra);
         data := jsonb_set(data,'{entries}',(data->'entries') || jsonb_build_array(extra));
       end if;
-      data := data || jsonb_build_object('made',candidate->'made','sip',candidate->'sip','asleep',candidate->'asleep');
+      if candidate->>'pickedMl' is not null and
+         (jsonb_typeof(candidate->'pickedMl') <> 'number'
+          or candidate->>'pickedMl' !~ '^[1-9][0-9]{0,3}$') then
+        raise exception 'bad_log';
+      end if;
+      data := data || jsonb_build_object(
+        'made',candidate->'made','sip',candidate->'sip','asleep',candidate->'asleep',
+        'pickedMl',case when candidate->>'made' is not null then candidate->'pickedMl' end);
+
     end if;
   elsif op='write' then
     data := candidate;
