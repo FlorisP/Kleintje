@@ -168,9 +168,17 @@ extension EntryTabs on _HomeState {
     );
   }
 
-  Future<void> register({bool picked = false, Kind? diaper}) async {
+  Future<void> register({bool picked = false}) async {
     if (savingMilk) return;
     final index = inputTab;
+    final draft = drafts[index], k = _types[index];
+    final error = draft.validate(k);
+    if (error != null) {
+      warning(error);
+      return;
+    }
+    final info = draft.data(k, waking: log.asleep != null);
+    FocusScope.of(context).unfocus();
     final t = DateTime.now();
     var at = moments[index] ?? t;
     final ml = milkDraft;
@@ -229,24 +237,28 @@ extension EntryTabs on _HomeState {
     try {
       await change(() {
         if (index == 0 && picked) {
+          log.bottleNote = info['note'];
           log.made = at;
           log.pickedMl = ml;
           log.sip = null;
         } else if (index == 2 && asleep == null) {
+          log.sleepType = info['type'];
+          log.sleepNote = info['note'];
           log.asleep = at;
         } else {
           if (index == 0) {
             if (made != null) {
-              log.finish(ml, sip == null ? at : now);
+              log.finish(ml, sip == null ? at : now, info);
               entry = log.entries.last;
               return;
             }
-            entry = Entry(Kind.milk, at, ml: ml);
-          } else if (index == 1) {
-            entry = Entry(diaper!, at);
+            entry = Entry(Kind.milk, at, ml: ml, info: info);
+          } else if (index == 2) {
+            log.wake(at, info);
+            entry = log.entries.last;
+            return;
           } else {
-            entry = Entry(Kind.sleep, asleep!, end: at);
-            log.asleep = null;
+            entry = Entry(draft.resolve(k), at, info: info);
           }
           log.entries.add(entry!);
         }
@@ -259,13 +271,14 @@ extension EntryTabs on _HomeState {
           : log.asleep == at;
       if (!ok) return;
       updateView(() {
+        drafts[index] = _Draft();
         moments[index] = null;
         if (index == 0) milkDraft = 0;
       });
       final label = index == 0
           ? '$ml ml ${picked ? "gepakt" : "gegeven"}'
-          : index == 1
-          ? names[diaper!.index]
+          : index != 2
+          ? _titleFor(entry!)
           : asleep == null
           ? 'In slaap'
           : 'Wakker';
@@ -296,20 +309,29 @@ extension EntryTabs on _HomeState {
           if (log.asleep != null && inputTab != 2)
             Text('Slaapt sinds ${clock(log.asleep!)}'),
           const SizedBox(height: 8),
-          SegmentedButton<int>(
-            showSelectedIcon: false,
-            style: SegmentedButton.styleFrom(
-              padding: EdgeInsets.zero,
-              minimumSize: const Size(0, 48),
+          for (final row in [
+            [0, 1, 2],
+            [3, 4],
+          ])
+            Row(
+              children: [
+                for (final i in row)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: FilledButton.tonal(
+                        style: FilledButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          backgroundColor: i == inputTab ? green : null,
+                          foregroundColor: i == inputTab ? Colors.white : null,
+                        ),
+                        onPressed: () => updateView(() => inputTab = i),
+                        child: Text(_labels[i]),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            segments: const [
-              ButtonSegment(value: 0, label: Text('Melk')),
-              ButtonSegment(value: 1, label: Text('Luier')),
-              ButtonSegment(value: 2, label: Text('Slapen')),
-            ],
-            selected: {inputTab},
-            onSelectionChanged: (v) => updateView(() => inputTab = v.single),
-          ),
           if (savingMilk) const LinearProgressIndicator(),
           if (open) ...[
             const SizedBox(height: 8),
@@ -367,6 +389,8 @@ extension EntryTabs on _HomeState {
                 ),
               ],
             ),
+            _Fields(drafts[0], Kind.milk),
+            if (log.bottleNote != null) Text(log.bottleNote!),
             const SizedBox(height: 6),
             Text(
               open
@@ -383,18 +407,31 @@ extension EntryTabs on _HomeState {
                 },
                 child: const Text('Eerste slok nu'),
               ),
-          ] else if (inputTab == 1) ...[
-            timeControls(1),
-            for (final k in [Kind.wet, Kind.dirty, Kind.both])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: FilledButton.tonalIcon(
-                  icon: Icon(icons[k.index]),
-                  label: Text(names[k.index]),
-                  onPressed: () => register(diaper: k),
+          ] else if (inputTab != 2) ...[
+            if (inputTab == 4)
+              for (final e
+                  in (log.entries.where((e) => e.kind == Kind.medicine).toList()
+                        ..sort((a, b) => b.at.compareTo(a.at)))
+                      .take(1))
+                Text(
+                  'Laatst geregistreerd op ${date(e.at)} om ${clock(e.at)}\n${e.description}',
                 ),
-              ),
+            _Fields(drafts[inputTab], _types[inputTab]),
+            timeControls(inputTab),
+            FilledButton(
+              onPressed: () => register(),
+              child: Text(switch (inputTab) {
+                1 => 'Luier opslaan',
+                3 => 'Hapje opslaan',
+                _ => 'Medicijn opslaan',
+              }),
+            ),
           ] else ...[
+            if (log.asleep != null) ...[
+              if (log.sleepType != null) Text(log.sleepType!),
+              if (log.sleepNote != null) Text(log.sleepNote!),
+            ],
+            _Fields(drafts[2], Kind.sleep, waking: log.asleep != null),
             if (log.asleep != null)
               TextButton.icon(
                 onPressed: () => earlierTimer(true),

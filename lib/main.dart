@@ -26,6 +26,7 @@ part 'onboarding.dart';
 part 'voice.dart';
 part 'invoer.dart';
 part 'tabs.dart';
+part 'details.dart';
 
 final night = ValueNotifier(false);
 
@@ -42,6 +43,9 @@ const names = [
   'Plasluier',
   'Plas en poep',
   'Fles weggegooid',
+  'Droge luier',
+  'Hapje',
+  'Medicijn',
 ];
 const icons = [
   Icons.water_drop_rounded,
@@ -50,6 +54,9 @@ const icons = [
   Icons.child_care,
   Icons.child_care,
   Icons.delete_outline,
+  Icons.child_care,
+  Icons.restaurant,
+  Icons.medication_outlined,
 ];
 String two(int n) => n.toString().padLeft(2, '0');
 String clock(DateTime t) => '${two(t.hour)}:${two(t.minute)}';
@@ -214,7 +221,8 @@ class _HomeState extends State<Home> {
 
   int inputTab = 0;
   int milkDraft = 0;
-  final moments = <DateTime?>[null, null, null];
+  final moments = List<DateTime?>.filled(_types.length, null);
+  final drafts = List.generate(_types.length, (_) => _Draft());
   bool savingMilk = false;
 
   Future<void> change(VoidCallback action) async {
@@ -385,8 +393,7 @@ class _HomeState extends State<Home> {
     if (log.asleep == null) {
       log.asleep = now;
     } else {
-      log.entries.add(Entry(Kind.sleep, log.asleep!, end: now));
-      log.asleep = null;
+      log.wake(now);
     }
   });
   String last(Kind k) {
@@ -394,7 +401,7 @@ class _HomeState extends State<Home> {
         log.entries
             .where(
               (e) => k == Kind.dirty
-                  ? [Kind.wet, Kind.both, Kind.dirty].contains(e.kind)
+                  ? [Kind.wet, Kind.both, Kind.dirty, Kind.dry].contains(e.kind)
                   : e.kind == k,
             )
             .map((e) => k == Kind.sleep ? e.end! : e.at)
@@ -596,6 +603,7 @@ class _HomeState extends State<Home> {
   Future<void> detail(Entry e) async {
     final lines = [
       date(e.at),
+      if (e.description.isNotEmpty) e.description,
       if (e.pickedMl != null) '${e.pickedMl} ml gepakt',
       if (e.made != null) 'Gepakt op ${date(e.made!)} om ${clock(e.made!)}',
       if (e.kind != Kind.discarded)
@@ -604,7 +612,7 @@ class _HomeState extends State<Home> {
       if (e.ml > 0) '${e.ml} ml gedronken',
     ];
     if (await confirm(
-      names[e.kind.index],
+      _titleFor(e),
       lines.join('\n'),
       'Registratie verwijderen',
     ))
@@ -638,21 +646,14 @@ class _HomeState extends State<Home> {
               peach,
               peach,
               bg,
+              peach,
+              mint,
+              lilac,
             ][e.kind.index],
             child: Icon(icons[e.kind.index], color: ink, size: 20),
           ),
-          title: Text(names[e.kind.index]),
-          subtitle: e.kind == Kind.sleep
-              ? Text(
-                  '${length(e.end!.difference(e.at))} • tot ${clock(e.end!)}',
-                )
-              : e.ml > 0
-              ? Text(
-                  e.pickedMl == null
-                      ? '${e.ml} ml'
-                      : '${e.ml} ml gegeven · ${e.pickedMl} ml gepakt',
-                )
-              : null,
+          title: Text(_titleFor(e)),
+          subtitle: _subtitleFor(e),
           trailing: Text(e.at.isBefore(day(d)) ? 'Gisteren' : clock(e.at)),
           onTap: family.guest ? null : () => detail(e),
         ),

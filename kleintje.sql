@@ -121,7 +121,9 @@ begin
          or (candidate->'entries') - n is distinct from recent then raise exception 'forbidden'; end if;
       extra := candidate->'entries'->n;
       if extra is not null then
-        if not (extra ?& array['at','kind','ml']) or extra->>'kind' not in ('wet','dirty','both','sleep','milk','discarded')
+        if not (extra ?& array['at','kind','ml']) or extra->>'kind' not in ('wet','dirty','both','sleep','milk','discarded','dry','food','medicine')
+           or (extra ? 'info' and jsonb_typeof(extra->'info') <> 'object')
+           or (extra->>'kind'<>'milk' and extra->>'ml'<>'0')
            or jsonb_typeof(extra->'ml') is distinct from 'number'
            or (extra->>'at')::timestamptz is null
            or (extra->>'at')::timestamptz<member.started-interval '24 hours'
@@ -136,6 +138,9 @@ begin
       end if;
       data := data || jsonb_build_object(
         'made',candidate->'made','sip',candidate->'sip','asleep',candidate->'asleep',
+        'sleepType',case when candidate->>'asleep' is not null then candidate->>'sleepType' end,
+        'sleepNote',case when candidate->>'asleep' is not null then candidate->>'sleepNote' end,
+        'bottleNote',case when candidate->>'made' is not null then candidate->>'bottleNote' end,
         'pickedMl',case when candidate->>'made' is not null then candidate->'pickedMl' end);
 
     end if;

@@ -83,6 +83,8 @@ def api(db, route, key, payload):
             volume = updated.get('pickedMl') if updated.get('made') else None
             if volume is not None and (type(volume) is not int or not 1 <= volume <= 9999):
                 return 422, {}
+            for key in ('sleepType', 'sleepNote', 'bottleNote'):
+                log[key] = updated.get(key)
             log['pickedMl'] = volume
             log['entries'].extend(added)
             for k in ('made', 'sip', 'asleep'):

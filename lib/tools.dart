@@ -496,7 +496,9 @@ extension Tools on _HomeState {
     final entries = log.entries.toList()..sort((a, b) => b.at.compareTo(a.at));
     final milk = entries.where((e) => e.kind == Kind.milk).firstOrNull;
     final diaper = entries
-        .where((e) => [Kind.wet, Kind.dirty, Kind.both].contains(e.kind))
+        .where(
+          (e) => [Kind.wet, Kind.dirty, Kind.both, Kind.dry].contains(e.kind),
+        )
         .firstOrNull;
     final nap = entries.where((e) => e.kind == Kind.sleep).firstOrNull;
     String when(DateTime t) => '${t.day}/${t.month} om ${clock(t)}';
@@ -518,6 +520,10 @@ extension Tools on _HomeState {
       diaper == null
           ? 'Geen luier geregistreerd'
           : '${names[diaper.kind.index]} op ${when(diaper.at)}',
+      if (diaper != null && diaper.description.isNotEmpty) diaper.description,
+      for (final k in [Kind.food, Kind.medicine])
+        if (entries.where((e) => e.kind == k).firstOrNull case final e?)
+          '${_titleFor(e)} op ${when(e.at)} · ${e.description}',
       if (log.note.isNotEmpty) 'Notitie • ${log.note}',
     ].join('\n');
   }

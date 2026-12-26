@@ -15,6 +15,96 @@ class Memory extends Fake implements SharedPreferencesAsync {
 }
 
 void main() {
+  testWidgets('Hapje achteraf, medicijnen en luier met opmerking', (t) async {
+    t.view.physicalSize = const Size(340, 720);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final store = Memory();
+    Log saved() => Log.read(store.values['reintje1']!);
+    Future<void> tap(String label) async {
+      final f = find.text(label).last;
+      await t.ensureVisible(f);
+      await t.pumpAndSettle();
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+
+    Future<void> fill(String key, String text) async {
+      final f = find.byKey(ValueKey(key)).last;
+      await t.ensureVisible(f);
+      await t.enterText(f, text);
+      await t.pumpAndSettle();
+    }
+
+    await t.pumpWidget(Kleintje(storage: store));
+    await t.pumpAndSettle();
+    await tap('Hapjes');
+    await tap('Fruit');
+    await fill('Wat heeft ze gegeten?', 'Peer');
+    await fill('Hoeveelheid', '3');
+    await tap('lepels');
+    await tap('Achteraf invullen');
+    await tap('30 min terug');
+    await tap('Opslaan');
+    expect(saved().entries.single.info, {
+      'type': 'Fruit',
+      'item': 'Peer',
+      'quantity': '3',
+      'unit': 'lepels',
+    });
+    await tap('Medicijnen');
+    await fill('Naam medicijn', 'Testmiddel');
+    await fill('Gegeven dosis', '0,5');
+    await tap('ml');
+    await tap('Medicijn opslaan');
+    expect(saved().entries.length, 1);
+    await fill('Gegeven door', 'Reintje');
+    await tap('Medicijn opslaan');
+    expect(saved().entries.last.description, contains('0,5 ml'));
+    expect(saved().entries.last.info['by'], 'Reintje');
+    expect(saved().total(DateTime.now()), 0);
+    await tap('Luier');
+    await tap('Luier opslaan');
+    expect(saved().entries.last.kind, Kind.dry);
+    await tap('5');
+    await tap('+ Opmerking');
+    await fill('Opmerking', 'Zalf gesmeerd');
+    await tap('Luier opslaan');
+    expect(saved().entries.last.info, {
+      'wet': '0',
+      'dirty': '5',
+      'note': 'Zalf gesmeerd',
+    });
+    expect(find.byType(TextField), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  test(
+    'Opmerkingen blijven bewaard bij lopende timers en oude invoer blijft leesbaar',
+    () {
+      final start = DateTime(2026, 1, 1, 23);
+      final log = Log()
+        ..asleep = start
+        ..sleepType = 'Nachtslaap'
+        ..sleepNote = 'Rustig'
+        ..made = start
+        ..bottleNote = 'Fles klaar'
+        ..entries.add(Entry(Kind.wet, start));
+      final next = Log.read(log.save());
+      next.finish(90, start);
+      next.wake(start.add(const Duration(hours: 2)), {'note': 'Wakker'});
+      final saved = Log.read(next.save());
+      expect(saved.entries.first.info, isEmpty);
+      expect(saved.entries[1].info['note'], 'Fles klaar');
+      expect(saved.entries.last.info, {
+        'type': 'Nachtslaap',
+        'note': 'Rustig\nWakker',
+      });
+      expect(saved.sleepType, isNull);
+      expect(saved.bottleNote, isNull);
+    },
+  );
+
   testWidgets('Fles, minimum, luier en slaap op een smal scherm', (
     tester,
   ) async {
@@ -49,12 +139,17 @@ void main() {
     await tap('Gegeven');
     expect(find.text('Nog 460 ml tot minimum'), findsOneWidget);
     await tap('Luier');
-    await tap('Plas en poep');
+    await tap('3');
+    await tester.tap(find.byKey(const ValueKey('Poep 2')));
+    await tester.pumpAndSettle();
+    await tap('Luier opslaan');
     await tap('Slapen');
     await tap('In slaap');
     await tap('Wakker');
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(Kleintje(storage: store));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -180));
     await tester.pumpAndSettle();
     expect(find.text('Nog 460 ml tot minimum'), findsOneWidget);
     await tester.drag(find.byType(ListView).first, const Offset(0, -390));
@@ -119,7 +214,8 @@ void main() {
     final made = saved().made;
     expect(made, isNotNull);
     await tap('Achteraf invullen');
-    await tap('Poepluier');
+    await tap('Luier');
+    await tap('4');
     await tap('15 min terug');
     await tap('Opslaan');
     expect(saved().entries.last.kind, Kind.dirty);
@@ -182,7 +278,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('Gepakt · 120 ml'), findsOneWidget);
     await tap('Luier');
-    await tap('Plasluier');
+    await tap('4');
+    await tap('Luier opslaan');
     await tap('Melk');
     await tap('90');
     await t.tap(find.byTooltip('5 ml minder'));

@@ -91,11 +91,10 @@ extension Invoer on _HomeState {
     await sheet<void>('Achteraf invullen', [
       _PastEntry(
         date: d,
-        initialKind: tab == 0
-            ? [Kind.milk, Kind.wet, Kind.sleep][inputTab]
-            : Kind.milk,
+        initialKind: tab == 0 ? _types[inputTab] : Kind.milk,
         chosen: tab == 0 ? moments[inputTab] : null,
         draft: initial,
+        initialFields: tab == 0 ? drafts[inputTab].copy() : _Draft(),
         guest: family.guest,
         save: (entry) async {
           if (family.linked && (busy || offline))
@@ -110,7 +109,13 @@ extension Invoer on _HomeState {
           if (entry.kind == Kind.milk && initial > 0)
             updateView(() => milkDraft = 0);
           if (tab == 1) updateView(() => history = day(entry.at));
-          if (tab == 0) updateView(() => moments[inputTab] = null);
+          if (tab == 0 &&
+              (entry.kind == _types[inputTab] ||
+                  (inputTab == 1 && entry.info.containsKey('wet'))))
+            updateView(() {
+              moments[inputTab] = null;
+              drafts[inputTab] = _Draft();
+            });
           final label = entry.kind == Kind.milk
               ? '${entry.ml} ml'
               : names[entry.kind.index];
@@ -125,6 +130,7 @@ extension Invoer on _HomeState {
 class _PastEntry extends StatefulWidget {
   final DateTime date;
   final int draft;
+  final _Draft initialFields;
   final Kind initialKind;
   final DateTime? chosen;
   final bool guest;
@@ -134,6 +140,7 @@ class _PastEntry extends StatefulWidget {
     required this.initialKind,
     required this.chosen,
     required this.draft,
+    required this.initialFields,
     required this.guest,
     required this.save,
   });
@@ -143,6 +150,7 @@ class _PastEntry extends StatefulWidget {
 
 class _PastEntryState extends State<_PastEntry> {
   late Kind kind = widget.initialKind;
+  late _Draft fields = widget.initialFields;
   late int amount = widget.draft;
   late DateTime at;
   late DateTime end;
@@ -256,7 +264,7 @@ class _PastEntryState extends State<_PastEntry> {
     final preparation = kind == Kind.milk || kind == Kind.discarded
         ? made
         : null;
-    String? problem;
+    String? problem = fields.validate(kind);
     if (kind == Kind.milk && ml < 1) {
       problem = 'Vul de gedronken hoeveelheid in ml in.';
     } else if (at.isAfter(now) || (sleep && end.isAfter(now))) {
@@ -272,7 +280,14 @@ class _PastEntryState extends State<_PastEntry> {
     }
     setState(() => saving = true);
     final result = await widget.save(
-      Entry(kind, at, ml: ml, end: sleep ? end : null, made: preparation),
+      Entry(
+        fields.resolve(kind),
+        at,
+        info: fields.data(kind),
+        ml: ml,
+        end: sleep ? end : null,
+        made: preparation,
+      ),
     );
     if (!mounted) return;
     if (result == null) {
@@ -297,15 +312,22 @@ class _PastEntryState extends State<_PastEntry> {
             Wrap(
               spacing: 6,
               children: [
-                for (final k in Kind.values)
+                for (final k in [..._types, Kind.discarded])
                   ChoiceChip(
                     showCheckmark: false,
                     selected: kind == k,
-                    label: Text(k == Kind.milk ? 'Melk' : names[k.index]),
+                    label: Text(
+                      k == Kind.discarded
+                          ? names[k.index]
+                          : _labels[_types.indexOf(k)],
+                    ),
                     onSelected: (_) => update(() {
                       if (k == kind) return;
                       if (k == Kind.sleep) end = at;
                       kind = k;
+                      fields = k == widget.initialKind
+                          ? widget.initialFields
+                          : _Draft();
                       made = null;
                     }),
                   ),
@@ -316,6 +338,7 @@ class _PastEntryState extends State<_PastEntry> {
             _Volume(value: amount, onChanged: (v) => update(() => amount = v)),
             gap,
           ],
+          _Fields(fields, kind),
           moment(
             sleep
                 ? 'In slaap'

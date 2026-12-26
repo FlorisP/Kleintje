@@ -12,8 +12,8 @@ class Replica {
       removed = Set<String>.from(json['removed']);
   Map toJson() => {'versions': versions, 'removed': removed.toList()..sort()};
   static const fields = {
-    'sleep': ['asleep'],
-    'bottle': ['made', 'sip', 'pickedMl'],
+    'sleep': ['asleep', 'sleepNote', 'sleepType'],
+    'bottle': ['made', 'sip', 'pickedMl', 'bottleNote'],
     'note': ['note'],
     'goal': ['goal'],
   };

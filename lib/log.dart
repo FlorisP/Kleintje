@@ -5,7 +5,7 @@ final _random = Random.secure();
 String newId() =>
     base64Url.encode(List.generate(16, (_) => _random.nextInt(256)));
 
-enum Kind { milk, sleep, dirty, wet, both, discarded }
+enum Kind { milk, sleep, dirty, wet, both, discarded, dry, food, medicine }
 
 class Entry {
   final String? uid;
@@ -14,10 +14,27 @@ class Entry {
   final int ml;
   final DateTime? end, made;
   final int? pickedMl;
-  Entry(this.kind, this.at, {this.ml = 0, this.end, this.made, this.pickedMl})
-    : uid = newId();
+  final Map<String, String> info;
+  String get description => [
+    if (info.containsKey('wet'))
+      "Plas ${info['wet']}/5 · Poep ${info['dirty']}/5",
+    if (info.containsKey('item'))
+      "${info['item']} · ${info['quantity']} ${info['unit']}",
+    if (info.containsKey('by')) "Gegeven door ${info['by']}",
+    if (info.containsKey('note')) info['note']!,
+  ].join('\n');
+  Entry(
+    this.kind,
+    this.at, {
+    this.info = const {},
+    this.ml = 0,
+    this.end,
+    this.made,
+    this.pickedMl,
+  }) : uid = newId();
   Entry.from(Map data)
     : uid = data['uid'],
+      info = readInfo(data['info']),
       kind = Kind.values.byName(data['kind']),
       at = parse(data['at'])!,
       ml = data['ml'],
@@ -27,6 +44,7 @@ class Entry {
   Map toJson() => {
     if (uid != null) 'uid': uid,
     'kind': kind.name,
+    if (info.isNotEmpty) 'info': info,
     'at': stamp(at),
     'ml': ml,
     'end': stamp(end),
@@ -59,7 +77,37 @@ class Portion {
   };
 }
 
+Map<String, String> readInfo(dynamic data) => data is Map
+    ? {
+        for (final e in data.entries)
+          if (e.value is String) e.key as String: e.value as String,
+      }
+    : {};
+
+Map<String, String> withNote(Map<String, String> info, String? previous) => {
+  ...info,
+  if (previous != null && previous.isNotEmpty)
+    'note': [previous, if (info['note'] != null) info['note']!].join('\n'),
+};
+
 class Log {
+  String? sleepType, sleepNote, bottleNote;
+  void wake(DateTime at, [Map<String, String> info = const {}]) {
+    entries.add(
+      Entry(
+        Kind.sleep,
+        asleep!,
+        end: at,
+        info: withNote({
+          if (sleepType != null) 'type': sleepType!,
+          ...info,
+        }, sleepNote),
+      ),
+    );
+    asleep = null;
+    sleepType = sleepNote = null;
+  }
+
   List<Portion> stock = [];
   String note = '';
   int supply(bool frozen) =>
@@ -79,6 +127,9 @@ class Log {
     pickedMl = made == null ? null : data['pickedMl'];
     sip = parse(data['sip']);
     asleep = parse(data['asleep']);
+    sleepType = data['sleepType'];
+    sleepNote = data['sleepNote'];
+    bottleNote = data['bottleNote'];
     entries = [for (final item in data['entries']) Entry.from(item)];
   }
   String save() => jsonEncode({
@@ -89,6 +140,9 @@ class Log {
     if (pickedMl != null) 'pickedMl': pickedMl,
     'sip': stamp(sip),
     'asleep': stamp(asleep),
+    if (sleepType != null) 'sleepType': sleepType,
+    if (sleepNote != null) 'sleepNote': sleepNote,
+    if (bottleNote != null) 'bottleNote': bottleNote,
     'entries': entries,
   });
   DateTime get deadline {
@@ -98,17 +152,19 @@ class Log {
   }
 
   bool expired(DateTime now) => !now.isBefore(deadline);
-  void finish(int amount, DateTime now) {
+  void finish(int amount, DateTime now, [Map<String, String> info = const {}]) {
     entries.add(
       Entry(
         amount == 0 ? Kind.discarded : Kind.milk,
         sip ?? now,
         ml: amount,
+        info: withNote(info, bottleNote),
         made: made,
         pickedMl: pickedMl,
         end: now,
       ),
     );
+    bottleNote = null;
     made = sip = null;
     pickedMl = null;
   }

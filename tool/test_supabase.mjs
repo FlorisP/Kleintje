@@ -98,13 +98,17 @@ view.entries.push({at:new Date().toISOString(),kind:'milk',ml:35,pickedMl:120,ma
 view.made = null
 delete view.pickedMl
 await call('write',{log:view,revision:2})
+for (const [i,kind] of ['dry','food','medicine'].entries()) {
+  view.entries.push({at:new Date().toISOString(),kind,ml:0,info:{note:'Test'}})
+  await call('write',{log:view,revision:3+i})
+}
 await as(0)
 const finished=(await call('read')).log
 assert.equal(finished.pickedMl,null)
-assert.equal(finished.entries.length,2)
+assert.equal(finished.entries.length,5)
 assert.equal(finished.entries[1].ml,35)
 assert.equal(finished.entries[1].pickedMl,120)
-assert.equal((await call('read',{revision:3})).unchanged,true)
+assert.equal((await call('read',{revision:6})).unchanged,true)
 await call('revoke'); await as(1);await assert.rejects(call('read'),/no_access/)
 await as(0);await call('delete');await assert.rejects(call('read'),/no_access/)
 console.log('SQL tests passed')
